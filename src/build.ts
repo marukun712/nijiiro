@@ -1,15 +1,14 @@
+import { mkdir, rm } from "node:fs/promises";
 import { encode, toBytes } from "@atcute/cbor";
 import * as CID from "@atcute/cid";
 import { Secp256k1PrivateKeyExportable } from "@atcute/crypto";
 import { isNsid } from "@atcute/lexicons/syntax";
 import { MemoryBlockStore, NodeStore, NodeWrangler } from "@atcute/mst";
 import { now as tidNow } from "@atcute/tid";
-import { decodeHex } from "@std/encoding/hex";
-import { exists } from "@std/fs";
 import { listAllCollections, readAllRecords } from "./store/json.ts";
 
 function getEnv(name: string): string {
-	const value = Deno.env.get(name);
+	const value = process.env[name];
 	if (!value) throw new Error(`missing required env var: ${name}`);
 	return value;
 }
@@ -19,7 +18,7 @@ export async function build(isStatic: boolean): Promise<void> {
 	const REPO_SIGNING_KEY_HEX = getEnv("REPO_SIGNING_KEY");
 
 	console.log("[build] loading keypair");
-	const keyBytes = decodeHex(REPO_SIGNING_KEY_HEX);
+	const keyBytes = Buffer.from(REPO_SIGNING_KEY_HEX, "hex");
 	const keypair = await Secp256k1PrivateKeyExportable.importRaw(keyBytes);
 
 	const memory = new MemoryBlockStore();
@@ -70,29 +69,29 @@ export async function build(isStatic: boolean): Promise<void> {
 	const commitCidStr = CID.toString(commitCid);
 	await memory.put(commitCidStr, commitBytes);
 
-	const prevRootExists = await exists("./repo/refs/root", { isFile: true });
-	const prevRoot = prevRootExists
-		? (await Deno.readTextFile("./repo/refs/root")).trim()
-		: null;
+	const rootFile = Bun.file("./repo/refs/root");
+	const rootExists = await rootFile.exists();
+	let prevRoot: string | null = null;
+	if (rootExists) {
+		const text = await rootFile.text();
+		prevRoot = text.trim();
+	}
 
 	console.log("[build] cleaning ./repo");
-	const repoDirExists = await exists("./repo", { isDirectory: true });
-	if (repoDirExists) {
-		await Deno.remove("./repo", { recursive: true });
-	}
-	await Deno.mkdir("./repo", { recursive: true });
+	await rm("./repo", { recursive: true, force: true });
+	await mkdir("./repo", { recursive: true });
 
 	console.log("[build] writing blocks");
 	for (const [cidStr, bytes] of memory.blocks) {
-		await Deno.writeFile(`./repo/${cidStr}`, bytes);
+		await Bun.write(`./repo/${cidStr}`, bytes);
 	}
 
 	console.log("[build] writing refs");
-	await Deno.mkdir("./repo/refs", { recursive: true });
-	await Deno.writeTextFile("./repo/refs/root", commitCidStr);
+	await mkdir("./repo/refs", { recursive: true });
+	await Bun.write("./repo/refs/root", commitCidStr);
 
 	if (isStatic && prevRoot !== commitCidStr) {
-		await Deno.writeTextFile("./repo/refs/status", "1");
+		await Bun.write("./repo/refs/status", "1");
 	}
 
 	console.log("[build] done. root:", commitCidStr);

@@ -1,5 +1,6 @@
+import { existsSync } from "node:fs";
+import { mkdir, readdir } from "node:fs/promises";
 import * as CID from "@atcute/cid";
-import { exists } from "@std/fs";
 import config from "../../config.ts";
 
 const blobDir = `${config.defaultPath}/blobs`;
@@ -7,24 +8,24 @@ const blobDir = `${config.defaultPath}/blobs`;
 export async function putBlob(bytes: Uint8Array): Promise<string> {
 	const cid = await CID.create(CID.CODEC_RAW, bytes);
 	const cidStr = CID.toString(cid);
-	await Deno.mkdir(blobDir, { recursive: true });
-	await Deno.writeFile(`${blobDir}/${cidStr}`, bytes);
+	await mkdir(blobDir, { recursive: true });
+	await Bun.write(`${blobDir}/${cidStr}`, bytes);
 	return cidStr;
 }
 
 export async function getBlob(cid: string): Promise<Uint8Array | null> {
 	const path = `${blobDir}/${cid}`;
-	const fileExists = await exists(path, { isFile: true });
-	if (!fileExists) return null;
-	return await Deno.readFile(path);
+	const file = Bun.file(path);
+	const exists = await file.exists();
+	if (!exists) return null;
+	return await file.bytes();
 }
 
 export async function listBlobCids(): Promise<string[]> {
-	const dirExists = await exists(blobDir, { isDirectory: true });
-	if (!dirExists) return [];
+	if (!existsSync(blobDir)) return [];
 	const cids: string[] = [];
-	for await (const entry of Deno.readDir(blobDir)) {
-		if (entry.isFile) cids.push(entry.name);
+	for (const entry of await readdir(blobDir, { withFileTypes: true })) {
+		if (entry.isFile()) cids.push(entry.name);
 	}
 	return cids.sort();
 }

@@ -40,8 +40,7 @@ export type WriteResult = {
 };
 
 export type ApplyWriteItem =
-	| { type: "create" | "update"; uri: string; cid: string }
-	| { type: "delete" };
+	{ type: "create" | "update"; uri: string; cid: string } | { type: "delete" };
 
 export type ApplyWritesResult = {
 	commit: { cid: string; rev: string };
@@ -424,67 +423,9 @@ export class RepoService {
 			}
 		}
 
-		return new Response(
-			ReadableStream.from(writeCarStream([{ $link: rootCid }], blocks())),
-			{ headers: { "content-type": "application/vnd.ipld.car" } },
-		);
-	}
-
-	getBlocksCarBytes(cidStrs: string[]): Promise<Uint8Array> {
-		const storage = this.ctx.storage;
-
-		async function* blocks() {
-			for (const cidStr of cidStrs) {
-				if (!isCid(cidStr)) continue;
-				const bytes = await storage.get(cidStr);
-				if (bytes) yield { cid: CID.fromString(cidStr).bytes, data: bytes };
-			}
-		}
-
-		return collectStream(writeCarStream([], blocks()));
-	}
-
-	async getRecordProofCar(
-		collection: string,
-		rkey: string,
-	): Promise<Uint8Array | null> {
-		const key = `${collection}/${rkey}`;
-		const walker = await NodeWalker.create(
-			this.nodeStore(),
-			this.ctx.commit.data.$link,
-		);
-		const foundCidLink = await walker.findRpath(key);
-		if (!foundCidLink) return null;
-		const recordCidStr = foundCidLink.$link;
-
-		const storage = this.ctx.storage;
-		const rootCid = this.ctx.rootCid;
-		const dataCid = this.ctx.commit.data.$link;
-
-		async function* blocks() {
-			const commitBytes = await storage.get(rootCid);
-			if (commitBytes) {
-				yield { cid: CID.fromString(rootCid).bytes, data: commitBytes };
-			}
-
-			const ns = new NodeStore(
-				new OverlayBlockStore(new MemoryBlockStore(), storage),
-			);
-			const nodeWalker = await NodeWalker.create(ns, dataCid);
-			for await (const nodeCidLink of nodeWalker.nodeCids()) {
-				const bytes = await storage.get(nodeCidLink.$link);
-				if (bytes) {
-					yield { cid: CID.fromString(nodeCidLink.$link).bytes, data: bytes };
-				}
-			}
-
-			const recordBytes = await storage.get(recordCidStr);
-			if (recordBytes) {
-				yield { cid: CID.fromString(recordCidStr).bytes, data: recordBytes };
-			}
-		}
-
-		return collectStream(writeCarStream([{ $link: rootCid }], blocks()));
+		return new Response(writeCarStream([{ $link: rootCid }], blocks()), {
+			headers: { "content-type": "application/vnd.ipld.car" },
+		});
 	}
 
 	getBlobBytes(cidStr: string): Promise<Uint8Array | null> {
@@ -508,7 +449,5 @@ export class RepoService {
 async function collectStream(
 	stream: AsyncIterable<Uint8Array>,
 ): Promise<Uint8Array> {
-	return new Uint8Array(
-		await new Response(ReadableStream.from(stream)).arrayBuffer(),
-	);
+	return await new Response(stream).bytes();
 }

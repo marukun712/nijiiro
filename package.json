@@ -1,0 +1,35 @@
+{
+	"name": "nijiiro",
+	"private": true,
+	"scripts": {
+		"start": "bun run src/server/main.ts",
+		"dev": "bun --watch run src/server/main.ts",
+		"build": "bun run scripts/build.ts",
+		"setup": "bun run scripts/setup.ts",
+		"typecheck": "bun check"
+	},
+	"dependencies": {
+		"@atcute/atproto": "^4.0.3",
+		"@atcute/car": "^6.0.2",
+		"@atcute/cbor": "^2.3.6",
+		"@atcute/cid": "^2.4.2",
+		"@atcute/crypto": "^2.4.4",
+		"@atcute/identity-resolver": "^2.0.1",
+		"@atcute/lexicons": "^2.0.3",
+		"@atcute/mst": "^1.0.3",
+		"@atcute/repo": "^1.0.2",
+		"@atcute/tid": "^1.1.4",
+		"@atcute/xrpc-server": "^2.0.2",
+		"@getcirrus/oauth-provider": "^0.5.0",
+		"file-type": "^22.0.1",
+		"jose": "^6.2.3",
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/bun": "latest"
+	},
+	"peerDependencies": {
+		"typescript": "^7"
+	}
+}

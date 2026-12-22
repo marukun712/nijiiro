@@ -109,7 +109,6 @@ export async function verifyAccessToken(
 export async function verifyRefreshToken(
 	request: Request,
 	{ jwtKey, serviceDid }: AuthContext,
-	options?: { allowExpired?: boolean },
 ): Promise<{ sub: string; jti: string }> {
 	const token = bearerTokenFromRequest(request);
 	if (!token) throw new AuthRequiredError({ error: "AuthMissing" });
@@ -118,9 +117,6 @@ export async function verifyRefreshToken(
 		.jwtVerify(token, jwtKey, {
 			audience: serviceDid,
 			typ: "refresh+jwt",
-			clockTolerance: options?.allowExpired
-				? Number.POSITIVE_INFINITY
-				: undefined,
 		})
 		.catch((cause) => {
 			if (cause instanceof jose.errors.JWTExpired) {

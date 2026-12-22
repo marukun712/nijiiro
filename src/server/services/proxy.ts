@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import type { PrivateKey } from "@atcute/crypto";
 import {
 	CompositeDidDocumentResolver,
@@ -8,7 +9,6 @@ import type { Did, Nsid } from "@atcute/lexicons/syntax";
 import { isDid, isNsid } from "@atcute/lexicons/syntax";
 import { XRPCError } from "@atcute/xrpc-server";
 import { createServiceJwt } from "@atcute/xrpc-server/auth";
-import { normalize } from "@std/path/posix";
 
 const didResolver = new CompositeDidDocumentResolver({
 	methods: {
@@ -96,7 +96,7 @@ export function createProxyMiddleware(
 ): (req: Request) => Promise<Response> {
 	return async (req: Request) => {
 		const url = new URL(req.url);
-		const normalizedPathname = normalize(url.pathname);
+		const normalizedPathname = posix.normalize(url.pathname);
 		if (normalizedPathname !== url.pathname) {
 			url.pathname = normalizedPathname;
 			req = new Request(url.href, req);

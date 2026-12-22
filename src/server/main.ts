@@ -13,12 +13,10 @@ import {
 	createAtcutePermissionSetResolver,
 	InMemoryOAuthStorage,
 } from "@getcirrus/oauth-provider";
-import { decodeHex } from "@std/encoding/hex";
-import { exists } from "@std/fs";
 import config from "../../config.ts";
 import { LocalBlockStore } from "../blockstore/local.ts";
 import { createJwtKey, verifyAccessToken } from "./services/auth.ts";
-import { FirehoseService } from "./services/firehose.ts";
+import { FirehoseService, type SubscriberData } from "./services/firehose.ts";
 import { createProxyMiddleware } from "./services/proxy.ts";
 import { type RepoContext, RepoService } from "./services/repo.ts";
 import { registerRepoHandlers } from "./xrpc/repo.ts";
@@ -38,7 +36,7 @@ function withExternalUrl(req: Request, pdsUrl: string): Request {
 }
 
 function getEnv(name: string, fallback?: string): string {
-	const value = Deno.env.get(name) ?? fallback;
+	const value = process.env[name] ?? fallback;
 	if (value === undefined) throw new Error(`missing required env var: ${name}`);
 	return value;
 }
@@ -52,14 +50,14 @@ const PDS_URL = getEnv("PDS_URL", `http://localhost:8080`);
 const PORT = Number(getEnv("PORT", "8080"));
 
 const keypair = await Secp256k1PrivateKeyExportable.importRaw(
-	decodeHex(REPO_SIGNING_KEY_HEX),
+	Buffer.from(REPO_SIGNING_KEY_HEX, "hex"),
 );
 
 console.log("[main] loading repo from ./repo");
 const storage = new LocalBlockStore("./repo");
 const rootCid = await storage.getRoot();
 if (!rootCid) {
-	throw new Error("./repo not found. run: deno task build");
+	throw new Error("./repo not found. run: bun run build");
 }
 
 const rootBytes = await storage.get(rootCid);
@@ -151,30 +149,23 @@ await requestCrawl();
 setInterval(requestCrawl, 15 * 60 * 1000);
 
 console.log("[main] starting server on port:", PORT);
-Deno.serve(
-	{
-		port: PORT,
-		onListen: async () => {
-			const statusPath = "./repo/refs/status";
-			const statusExists = await exists(statusPath, { isFile: true });
-			if (statusExists) {
-				const status = (await Deno.readTextFile(statusPath)).trim();
-				if (status === "1") {
-					console.log("[main] static build detected, emitting #sync");
-					const syncCarBytes = await service.getSyncCarBytes();
-					firehose.emitSync(service.did, service.commitRev, syncCarBytes);
-					await Deno.remove(statusPath);
-				}
-			}
-		},
+
+Bun.serve<SubscriberData>({
+	port: PORT,
+	websocket: {
+		open: (ws) => handleSubscribeRepos(ws, firehose, service),
+		close: (ws) => firehose.removeSubscriber(ws),
 	},
-	async (req) => {
+	fetch: async (req, server) => {
 		const url = new URL(req.url);
 		if (
 			url.pathname === "/xrpc/com.atproto.sync.subscribeRepos" &&
 			req.headers.get("upgrade") === "websocket"
 		) {
-			return handleSubscribeRepos(req, firehose, service);
+			const cursorParam = url.searchParams.get("cursor");
+			const cursor = cursorParam !== null ? Number(cursorParam) : undefined;
+			if (server.upgrade(req, { data: { cursor } })) return;
+			return new Response("Upgrade failed", { status: 400 });
 		}
 		if (req.method === "OPTIONS") {
 			return new Response(null, {
@@ -234,26 +225,41 @@ Deno.serve(
 		}
 		if (url.pathname === "/oauth/authorize") {
 			console.log("[oauth] authorize", req.method, url.search);
-			const res = withCors(await oauthProvider.handleAuthorize(req));
+			const authorizeRes = await oauthProvider.handleAuthorize(req);
+			const res = withCors(authorizeRes);
 			console.log("[oauth] authorize response:", res.status);
 			return res;
 		}
 		if (url.pathname === "/oauth/token") {
 			console.log("[oauth] token", req.method);
-			const res = withCors(
-				await oauthProvider.handleToken(withExternalUrl(req, PDS_URL)),
+			const tokenRes = await oauthProvider.handleToken(
+				withExternalUrl(req, PDS_URL),
 			);
+			const res = withCors(tokenRes);
 			console.log("[oauth] token response:", res.status);
 			return res;
 		}
 		if (url.pathname === "/oauth/par") {
 			console.log("[oauth] par", req.method);
-			const res = withCors(
-				await oauthProvider.handlePAR(withExternalUrl(req, PDS_URL)),
+			const parRes = await oauthProvider.handlePAR(
+				withExternalUrl(req, PDS_URL),
 			);
+			const res = withCors(parRes);
 			console.log("[oauth] par response:", res.status);
 			return res;
 		}
 		return handler(withExternalUrl(req, PDS_URL));
 	},
-);
+});
+
+const statusFile = Bun.file("./repo/refs/status");
+const statusExists = await statusFile.exists();
+if (statusExists) {
+	const text = await statusFile.text();
+	if (text.trim() === "1") {
+		console.log("[main] static build detected, emitting #sync");
+		const syncCarBytes = await service.getSyncCarBytes();
+		firehose.emitSync(service.did, service.commitRev, syncCarBytes);
+		await statusFile.delete();
+	}
+}

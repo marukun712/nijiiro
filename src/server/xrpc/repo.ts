@@ -201,7 +201,7 @@ export function registerRepoHandlers(
 		handler: ({ request }) =>
 			withErrorLog("uploadBlob", async () => {
 				await verifyToken(request);
-				const bytes = new Uint8Array(await request.arrayBuffer());
+				const bytes = await request.bytes();
 				const mimeType =
 					request.headers.get("content-type") ?? "application/octet-stream";
 				console.log(

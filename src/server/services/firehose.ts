@@ -1,6 +1,9 @@
 import { encode, toBytes } from "@atcute/cbor";
+import type { ServerWebSocket } from "bun";
 
 const BUFFER_SIZE = 100;
+
+export type SubscriberData = { cursor?: number };
 
 export type CommitOp = {
 	action: "create" | "update" | "delete";
@@ -45,7 +48,7 @@ export function encodeSyncFrame(
 }
 
 export class FirehoseService {
-	private subscribers = new Set<WebSocket>();
+	private subscribers = new Set<ServerWebSocket<SubscriberData>>();
 	private buffer: { seq: number; frame: Uint8Array }[] = [];
 	lastSeq = 0;
 
@@ -113,8 +116,11 @@ export class FirehoseService {
 		}
 	}
 
-	addSubscriber(ws: WebSocket): void {
+	addSubscriber(ws: ServerWebSocket<SubscriberData>): void {
 		this.subscribers.add(ws);
-		ws.addEventListener("close", () => this.subscribers.delete(ws));
+	}
+
+	removeSubscriber(ws: ServerWebSocket<SubscriberData>): void {
+		this.subscribers.delete(ws);
 	}
 }

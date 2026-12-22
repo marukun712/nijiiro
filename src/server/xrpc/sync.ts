@@ -1,8 +1,6 @@
 import {
 	ComAtprotoSyncGetBlob,
-	ComAtprotoSyncGetBlocks,
 	ComAtprotoSyncGetLatestCommit,
-	ComAtprotoSyncGetRecord,
 	ComAtprotoSyncGetRepo,
 	ComAtprotoSyncGetRepoStatus,
 	ComAtprotoSyncListBlobs,
@@ -10,11 +8,13 @@ import {
 } from "@atcute/atproto";
 import type { XRPCRouter } from "@atcute/xrpc-server";
 import { XRPCError } from "@atcute/xrpc-server";
+import type { ServerWebSocket } from "bun";
 import { fileTypeFromBuffer } from "file-type";
 import {
 	encodeErrorFrame,
 	encodeSyncFrame,
 	type FirehoseService,
+	type SubscriberData,
 } from "../services/firehose.ts";
 import type { RepoService } from "../services/repo.ts";
 import { withErrorLog } from "../util.ts";
@@ -29,47 +29,36 @@ function requireSameDid(did: string, service: RepoService) {
 	}
 }
 
-export function handleSubscribeRepos(
-	req: Request,
+export async function handleSubscribeRepos(
+	socket: ServerWebSocket<SubscriberData>,
 	firehose: FirehoseService,
 	service: RepoService,
-): Response {
-	const url = new URL(req.url);
-	const cursorParam = url.searchParams.get("cursor");
-	const cursor = cursorParam !== null ? Number(cursorParam) : undefined;
-
-	const { socket, response } = Deno.upgradeWebSocket(req);
-
-	socket.addEventListener("open", async () => {
-		if (cursor !== undefined) {
-			if (cursor > firehose.lastSeq) {
-				socket.send(
-					encodeErrorFrame("FutureCursor", "cursor is in the future"),
-				);
-				socket.close();
-				return;
-			}
-			const { frames, expired } = firehose.getBackfill(cursor);
-			if (expired) {
-				const syncCarBytes = await service.getSyncCarBytes();
-				socket.send(
-					encodeSyncFrame(
-						service.did,
-						service.commitRev,
-						firehose.nextSeq(),
-						syncCarBytes,
-					),
-				);
-			} else {
-				for (const frame of frames) {
-					socket.send(frame);
-				}
+): Promise<void> {
+	const cursor = socket.data.cursor;
+	if (cursor !== undefined) {
+		if (cursor > firehose.lastSeq) {
+			socket.send(encodeErrorFrame("FutureCursor", "cursor is in the future"));
+			socket.close();
+			return;
+		}
+		const { frames, expired } = firehose.getBackfill(cursor);
+		if (expired) {
+			const syncCarBytes = await service.getSyncCarBytes();
+			socket.send(
+				encodeSyncFrame(
+					service.did,
+					service.commitRev,
+					firehose.nextSeq(),
+					syncCarBytes,
+				),
+			);
+		} else {
+			for (const frame of frames) {
+				socket.send(frame);
 			}
 		}
-		firehose.addSubscriber(socket);
-	});
-
-	return response;
+	}
+	firehose.addSubscriber(socket);
 }
 
 export function registerSyncHandlers(router: XRPCRouter, service: RepoService) {
@@ -142,38 +131,6 @@ export function registerSyncHandlers(router: XRPCRouter, service: RepoService) {
 				const mimeType = detected?.mime ?? "application/octet-stream";
 				return new Response(uint8, {
 					headers: { "content-type": mimeType },
-				});
-			}),
-	});
-
-	router.addQuery(ComAtprotoSyncGetBlocks, {
-		handler: ({ params }) =>
-			withErrorLog("getBlocks", async () => {
-				requireSameDid(params.did, service);
-				const car = await service.getBlocksCarBytes(params.cids);
-				return new Response(new Uint8Array(car), {
-					headers: { "content-type": "application/vnd.ipld.car" },
-				});
-			}),
-	});
-
-	router.addQuery(ComAtprotoSyncGetRecord, {
-		handler: ({ params }) =>
-			withErrorLog("getRecord", async () => {
-				requireSameDid(params.did, service);
-				const car = await service.getRecordProofCar(
-					params.collection,
-					params.rkey,
-				);
-				if (!car) {
-					throw new XRPCError({
-						status: 404,
-						error: "RecordNotFound",
-						message: "record not found",
-					});
-				}
-				return new Response(new Uint8Array(car), {
-					headers: { "content-type": "application/vnd.ipld.car" },
 				});
 			}),
 	});

@@ -12,7 +12,7 @@ nijiiroは、単一サーバーで完結する、シンプルなATProtocol PDS�
 鍵ペアとパスワードを生成します。
 
 ```sh
-deno task setup
+bun run setup
 
 REPO_SIGNING_KEY=<hex>
 ADMIN_PASSWORD=<base64>
@@ -37,32 +37,32 @@ configを編集します。
 
 ```ts
 const config: Config = {
-  defaultPath: "./records",
-  collections: {},
-  didDoc: {
-    "@context": [
-      "https://www.w3.org/ns/did/v1",
-      "https://w3id.org/security/multikey/v1",
-      "https://w3id.org/security/suites/secp256k1-2019/v1",
-    ],
-    id: "did:web:<your-domain>",
-    alsoKnownAs: ["at://<your-handle>"],
-    verificationMethod: [
-      {
-        id: "did:web:<your-domain>#atproto",
-        type: "Multikey",
-        controller: "did:web:<your-domain>",
-        publicKeyMultibase: "<REPO_SIGNING_KEY_DID>",
-      },
-    ],
-    service: [
-      {
-        id: "#atproto_pds",
-        type: "AtprotoPersonalDataServer",
-        serviceEndpoint: "<your-pds-url>",
-      },
-    ],
-  },
+	defaultPath: "./records",
+	collections: {},
+	didDoc: {
+		"@context": [
+			"https://www.w3.org/ns/did/v1",
+			"https://w3id.org/security/multikey/v1",
+			"https://w3id.org/security/suites/secp256k1-2019/v1",
+		],
+		id: "did:web:<your-domain>",
+		alsoKnownAs: ["at://<your-handle>"],
+		verificationMethod: [
+			{
+				id: "did:web:<your-domain>#atproto",
+				type: "Multikey",
+				controller: "did:web:<your-domain>",
+				publicKeyMultibase: "<REPO_SIGNING_KEY_DID>",
+			},
+		],
+		service: [
+			{
+				id: "#atproto_pds",
+				type: "AtprotoPersonalDataServer",
+				serviceEndpoint: "<your-pds-url>",
+			},
+		],
+	},
 };
 ```
 
@@ -89,13 +89,13 @@ PORT=
 レコードからMSTをビルドします。
 
 ```sh
-deno task build
+bun run build
 ```
 
 ### 5. サーバーの起動
 
 ```sh
-deno task start
+bun run start
 ```
 
 DIDドキュメントが配信されているかの確認
