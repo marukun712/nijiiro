@@ -10,14 +10,14 @@ import type { XRPCRouter } from "@atcute/xrpc-server";
 import { XRPCError } from "@atcute/xrpc-server";
 import type { ServerWebSocket } from "bun";
 import { fileTypeFromBuffer } from "file-type";
+import { withErrorLog } from "../../../utils/log.ts";
 import {
 	encodeErrorFrame,
 	encodeSyncFrame,
 	type FirehoseService,
 	type SubscriberData,
-} from "../services/firehose.ts";
-import type { RepoService } from "../services/repo.ts";
-import { withErrorLog } from "../util.ts";
+} from "../../services/repo/firehose.ts";
+import type { RepoService } from "../../services/repo/repo.ts";
 
 function requireSameDid(did: string, service: RepoService) {
 	if (did !== service.did) {

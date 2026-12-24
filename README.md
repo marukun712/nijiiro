@@ -103,15 +103,3 @@ DIDドキュメントが配信されているかの確認
 ```sh
 curl https://<your-domain>/.well-known/did.json
 ```
-
-## リレーへの登録
-
-Bluesky のリレーにクロールをリクエストして AppView にインデックスされるようにします。
-
-```sh
-curl -X POST https://bsky.network/xrpc/com.atproto.sync.requestCrawl \
-  -H "Content-Type: application/json" \
-  -d '{"hostname": "<your-pds-hostname>"}'
-```
-
-`<your-pds-hostname>` はスキームなしのホスト名です (例: `pds.example.com`)。

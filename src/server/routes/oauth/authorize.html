@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.classless.min.css">
+  <title>Authorize</title>
+</head>
+
+<body>
+  <main>
+    <h1>Authorize</h1>
+    <p>{{client_id}} がアカウントへのアクセスを求めています。</p>
+    <p>scope: <code>{{scope}}</code></p>
+    {{message}}
+    <form method="post">
+      <input type="hidden" name="request_uri" value="{{request_uri}}">
+      <label>パスワード<input type="password" name="password" required></label>
+      <button type="submit" name="action" value="approve">許可</button>
+      <button type="submit" name="action" value="deny" formnovalidate>拒否</button>
+    </form>
+  </main>
+</body>
+
+</html>

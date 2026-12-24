@@ -1,0 +1,90 @@
+import { ADMIN_PASSWORD } from "../../env.ts";
+import {
+	authCodes,
+	type ParRequest,
+	parRequests,
+} from "../../services/auth/store.ts";
+
+const codeLifetime = 60 * 1000;
+
+function findRequest(requestUri: string): ParRequest | null {
+	const request = parRequests.get(requestUri);
+	if (!request) return null;
+	if (request.expiresAt < Date.now()) {
+		parRequests.delete(requestUri);
+		return null;
+	}
+	return request;
+}
+
+const template = await Bun.file(`${import.meta.dir}/authorize.html`).text();
+
+function renderPage(
+	requestUri: string,
+	params: ParRequest["params"],
+	message: string,
+): Response {
+	const html = template
+		.replace("{{client_id}}", () => Bun.escapeHTML(params.client_id))
+		.replace("{{scope}}", () => Bun.escapeHTML(params.scope))
+		.replace("{{request_uri}}", () => Bun.escapeHTML(requestUri))
+		.replace("{{message}}", () =>
+			message ? `<p><mark>${Bun.escapeHTML(message)}</mark></p>` : "",
+		);
+	return new Response(html, {
+		headers: { "content-type": "text/html; charset=utf-8" },
+	});
+}
+
+export async function handleAuthorize(req: Request): Promise<Response> {
+	const url = new URL(req.url);
+
+	if (req.method === "GET") {
+		const requestUri = url.searchParams.get("request_uri") ?? "";
+		const request = findRequest(requestUri);
+		if (
+			!request ||
+			request.params.client_id !== url.searchParams.get("client_id")
+		) {
+			return new Response("invalid request", { status: 400 });
+		}
+		return renderPage(requestUri, request.params, "");
+	}
+
+	if (req.method !== "POST") {
+		return new Response("method not allowed", { status: 405 });
+	}
+
+	const form = await req.formData();
+	const requestUri = form.get("request_uri");
+	if (typeof requestUri !== "string") {
+		return new Response("invalid request", { status: 400 });
+	}
+	const request = findRequest(requestUri);
+	if (!request) return new Response("invalid request", { status: 400 });
+
+	const params = request.params;
+	const redirect = new URL(params.redirect_uri);
+	redirect.searchParams.set("state", params.state);
+	redirect.searchParams.set("iss", url.origin);
+
+	if (form.get("action") === "deny") {
+		parRequests.delete(requestUri);
+		redirect.searchParams.set("error", "access_denied");
+		return Response.redirect(redirect.href, 302);
+	}
+
+	if (form.get("password") !== ADMIN_PASSWORD) {
+		return renderPage(requestUri, params, "パスワードが違います");
+	}
+
+	parRequests.delete(requestUri);
+	const code = crypto.randomUUID();
+	authCodes.set(code, {
+		params,
+		jkt: request.jkt,
+		expiresAt: Date.now() + codeLifetime,
+	});
+	redirect.searchParams.set("code", code);
+	return Response.redirect(redirect.href, 302);
+}

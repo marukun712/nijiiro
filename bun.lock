@@ -5,37 +5,36 @@
     "": {
       "name": "nijiiro",
       "dependencies": {
-        "@atcute/atproto": "^4.0.3",
-        "@atcute/car": "^6.0.2",
-        "@atcute/cbor": "^2.3.6",
-        "@atcute/cid": "^2.4.2",
+        "@atcute/atproto": "^4.0.5",
+        "@atcute/car": "^6.2.2",
+        "@atcute/cbor": "^2.3.9",
+        "@atcute/cid": "^2.5.0",
         "@atcute/crypto": "^2.4.4",
-        "@atcute/identity-resolver": "^2.0.1",
-        "@atcute/lexicons": "^2.0.3",
-        "@atcute/mst": "^1.0.3",
-        "@atcute/repo": "^1.0.2",
-        "@atcute/tid": "^1.1.4",
-        "@atcute/xrpc-server": "^2.0.2",
-        "@getcirrus/oauth-provider": "^0.5.0",
-        "file-type": "^22.0.1",
-        "jose": "^6.2.3",
-        "zod": "^4.4.3",
+        "@atcute/identity-resolver": "^2.0.3",
+        "@atcute/lexicons": "^2.1.1",
+        "@atcute/mst": "^1.1.1",
+        "@atcute/repo": "^1.1.1",
+        "@atcute/tid": "^1.1.5",
+        "@atcute/xrpc-server": "^2.1.0",
+        "file-type": "^22.4.0",
+        "jose": "^6.3.1",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.11",
         "@types/bun": "latest",
       },
       "peerDependencies": {
-        "typescript": "^7",
+        "typescript": "^7.1.2",
       },
     },
   },
   "packages": {
     "@atcute/atproto": ["@atcute/atproto@4.0.5", "https://npm.flatt.tech/@atcute/atproto/-/atproto-4.0.5.tgz", { "dependencies": { "@atcute/lexicons": "^2.1.1" } }, "sha512-Xs+lez1RxkX0PHwm49z5lxbeC2qg24be3OkK//eE/vYdTSk/i6wUVw69yA3q9m4FpypEaBbqy5GabAV09480Qg=="],
 
-    "@atcute/car": ["@atcute/car@6.2.1", "https://npm.flatt.tech/@atcute/car/-/car-6.2.1.tgz", { "dependencies": { "@atcute/cbor": "^2.3.8", "@atcute/cid": "^2.5.0", "@atcute/uint8array": "^1.2.2", "@atcute/varint": "^2.0.3" } }, "sha512-BbI2FI+5Mzq1FE2f0RbOzTLD78SWJ0FMruSPkpThYjzZQHjpjKfOPk/MwAtRPBjjusnl4r4zVQqJSvVsYiZ6rw=="],
+    "@atcute/car": ["@atcute/car@6.2.2", "https://npm.flatt.tech/@atcute/car/-/car-6.2.2.tgz", { "dependencies": { "@atcute/cbor": "^2.3.9", "@atcute/cid": "^2.5.0", "@atcute/uint8array": "^1.2.2", "@atcute/varint": "^2.0.3" } }, "sha512-Re1VrQLnzanYFL6zINFR+nNt1jfDvFIRDqqqZe4XeHvy4fvvn5I2AhwwsqO0hz9RjX03/Pr83bm+ouPw+nZt0g=="],
 
-    "@atcute/cbor": ["@atcute/cbor@2.3.8", "https://npm.flatt.tech/@atcute/cbor/-/cbor-2.3.8.tgz", { "dependencies": { "@atcute/cid": "^2.5.0", "@atcute/multibase": "^1.2.5", "@atcute/uint8array": "^1.2.0" } }, "sha512-gazXBcNTr2U3cRaCjfRbq2GKHJnWapUUA3mgehL+0tbVXEty2wf/LIwF9z46gjqjX2DYGGwkybF8lTI3dzHaNQ=="],
+    "@atcute/cbor": ["@atcute/cbor@2.3.9", "https://npm.flatt.tech/@atcute/cbor/-/cbor-2.3.9.tgz", { "dependencies": { "@atcute/cid": "^2.5.0", "@atcute/multibase": "^1.2.6", "@atcute/uint8array": "^1.2.2" } }, "sha512-jDSLGVZtCmboHXA2cM/IGj0a4yCDCynEOZ1xKRRkU/yzOaATmQx8stJQ4QCGTfOEn25v+bcWQMOHfgzeUQ8g0g=="],
 
     "@atcute/cid": ["@atcute/cid@2.5.0", "https://npm.flatt.tech/@atcute/cid/-/cid-2.5.0.tgz", { "dependencies": { "@atcute/multibase": "^1.2.5", "@atcute/uint8array": "^1.2.0" } }, "sha512-CAZyzUdaQhuC+S7tGjoC7vgyDI2X4JU+CPO/7WjEU7HlNsAGXjSkD++5TlfnSWGDqUeqpjMZjUfFBZYHKzPHew=="],
 
@@ -45,41 +44,27 @@
 
     "@atcute/identity-resolver": ["@atcute/identity-resolver@2.0.3", "https://npm.flatt.tech/@atcute/identity-resolver/-/identity-resolver-2.0.3.tgz", { "dependencies": { "@atcute/lexicons": "^2.1.1", "@atcute/util-fetch": "^2.1.0", "valibot": "^1.5.0" }, "peerDependencies": { "@atcute/identity": "^2.0.0" } }, "sha512-yiVeMExbZvPbnFSfJCSnseb4V/N7/mYANMBLQAnkfGLXzUKZ+8dqhXroMAMl3jj07lyfSXiN1nI2rAfLijhCPQ=="],
 
-    "@atcute/lexicon-doc": ["@atcute/lexicon-doc@2.2.1", "https://npm.flatt.tech/@atcute/lexicon-doc/-/lexicon-doc-2.2.1.tgz", { "dependencies": { "@atcute/identity": "^1.1.5", "@atcute/lexicons": "^1.3.1", "@atcute/uint8array": "^1.1.1", "@atcute/util-text": "^1.3.1", "@badrap/valita": "^0.4.6" } }, "sha512-Stdf4wX2Abn4VqPrlVmmGummxb/csPiZf5KbbVpHzrL6O18VW1FeI1zkUn0aNjP/vtZSS2Sqq3WsijuzQa+yCQ=="],
-
     "@atcute/lexicons": ["@atcute/lexicons@2.1.1", "https://npm.flatt.tech/@atcute/lexicons/-/lexicons-2.1.1.tgz", { "dependencies": { "@atcute/uint8array": "^1.1.5", "@atcute/util-text": "^1.3.4", "@oomfware/eval": "^0.1.0", "@standard-schema/spec": "^1.1.0", "esm-env": "^1.2.2" } }, "sha512-kHyqUW8g/Fq9LTctGh0TVBx0AmtecV6VSrRprrSbqKqHe9q8C6y+YPL3EMNq2l93XA1iDHkkvYwLdTcKL/lNbA=="],
 
     "@atcute/mst": ["@atcute/mst@1.1.1", "https://npm.flatt.tech/@atcute/mst/-/mst-1.1.1.tgz", { "dependencies": { "@atcute/cbor": "^2.3.8", "@atcute/cid": "^2.5.0", "@atcute/uint8array": "^1.2.0" } }, "sha512-QWoW69Pg5RWrc0B98Cp5K4UjeXI+2vzBrWmoBUW4nSR51LsamOnG9HsWovcOoCRhnj1ZYAMlnAc5Eh8+gJFoSA=="],
 
-    "@atcute/multibase": ["@atcute/multibase@1.2.5", "https://npm.flatt.tech/@atcute/multibase/-/multibase-1.2.5.tgz", { "dependencies": { "@atcute/uint8array": "^1.1.5" } }, "sha512-cReTONgYpQo/VHD3ZmzPNoyBKJgSk1J4h//cvvdVVJBMar+SjlQ/sUXeTjQfuyfmDKv+TLKhmutLcvbMcQ9Rvw=="],
+    "@atcute/multibase": ["@atcute/multibase@1.2.6", "https://npm.flatt.tech/@atcute/multibase/-/multibase-1.2.6.tgz", { "dependencies": { "@atcute/uint8array": "^1.2.2" } }, "sha512-Lm56To8GpvLAQE1gJfrLUulRPvfVMvcjso2dJeMDPD8MQ+L5tvJLS7/NgjUhyBRo1OnXx8dzE9RGyA91e9iyAg=="],
 
     "@atcute/repo": ["@atcute/repo@1.1.1", "https://npm.flatt.tech/@atcute/repo/-/repo-1.1.1.tgz", { "dependencies": { "@atcute/car": "^6.1.0", "@atcute/cbor": "^2.3.8", "@atcute/cid": "^2.5.0", "@atcute/crypto": "^2.4.4", "@atcute/lexicons": "^2.1.1", "@atcute/mst": "^1.1.1", "@atcute/uint8array": "^1.2.0", "@mary-ext/ds-queue": "^0.1.0" } }, "sha512-MSaIerKFLh+YFdVZ5y+dxVu49U1f+7PpkhWH5wsMy1dbJcFJ8qbIc1MZRwqjmXxyCQ9FPOVeVvbwp//BCkqU9g=="],
 
-    "@atcute/tid": ["@atcute/tid@1.1.4", "https://npm.flatt.tech/@atcute/tid/-/tid-1.1.4.tgz", { "dependencies": { "@atcute/time-ms": "^1.3.3" } }, "sha512-RVjGAxu+WgcQjs7AkicZKOqLOncnuXh7a0xUHTfXTYZjXSszB7jBLgrcLWjpU0mBTko9dT+GajsXAcBGYmzYKQ=="],
+    "@atcute/tid": ["@atcute/tid@1.1.5", "https://npm.flatt.tech/@atcute/tid/-/tid-1.1.5.tgz", { "dependencies": { "@atcute/time-ms": "^1.3.3" } }, "sha512-2bdeUl9xDMsyTEk46V8yRN8T12f6DHiO1G6VezVGntje9rKjwYyX+iHRwl6KvKyM3MrTFxPn4jo5KdtZ6OEsbA=="],
 
     "@atcute/time-ms": ["@atcute/time-ms@1.3.3", "https://npm.flatt.tech/@atcute/time-ms/-/time-ms-1.3.3.tgz", {}, "sha512-FeK2Xsv4ymP+PoTWtmMFuJmpxDBQsj+jNMnd/YpIm3etcIPj1YFb7DeTAG1c/Xvp8AM38MLdqUCc35/mANnBtw=="],
 
     "@atcute/uint8array": ["@atcute/uint8array@1.2.2", "https://npm.flatt.tech/@atcute/uint8array/-/uint8array-1.2.2.tgz", {}, "sha512-7cHc1hdcTdaPjdgB5B2R3pNPjIBx3PFG/jMnba7ZT1LuWnpVrJ3J3dEHXi2teHQKe6KQp3fqd5ACV040Vhnwrg=="],
 
-    "@atcute/util-fetch": ["@atcute/util-fetch@2.1.1", "https://npm.flatt.tech/@atcute/util-fetch/-/util-fetch-2.1.1.tgz", { "dependencies": { "valibot": "^1.6.0" } }, "sha512-x9IftJjDUGXP8u8ITDFKHweM3FQymRemATo15DEKiDmspzIIutoEG6If0fvG6+x0HMMnWXiO9D7sQh2+/MYEqA=="],
+    "@atcute/util-fetch": ["@atcute/util-fetch@2.2.0", "https://npm.flatt.tech/@atcute/util-fetch/-/util-fetch-2.2.0.tgz", { "dependencies": { "valibot": "^1.6.0" } }, "sha512-V7+AJUg+P23IkAEBlE2IMpeH76K0SYarhtbYxLXYTxpDtP7L4ss0mPoJqbAcYvh7VIitV6lOyCYWLuhJxtP+Pw=="],
 
     "@atcute/util-text": ["@atcute/util-text@1.3.5", "https://npm.flatt.tech/@atcute/util-text/-/util-text-1.3.5.tgz", { "dependencies": { "unicode-segmenter": "^0.17.3" } }, "sha512-FomXB8I4MqWCOiQTzn3ITuuhwl+ZhZZOm14VJAevSAvnkswwlo0w1jHCrDCQpMRlEvuJ4y/LBikLxj8mdalABg=="],
 
     "@atcute/varint": ["@atcute/varint@2.0.3", "https://npm.flatt.tech/@atcute/varint/-/varint-2.0.3.tgz", {}, "sha512-z+tnyZvNvdDLzfXP2ufY40stWeYBh5U7xs5LKWljSDtL2XenJHDXOBk1suQ8PTibW3Sk0yAejt14YY6VDP8PhA=="],
 
     "@atcute/xrpc-server": ["@atcute/xrpc-server@2.1.0", "https://npm.flatt.tech/@atcute/xrpc-server/-/xrpc-server-2.1.0.tgz", { "dependencies": { "@atcute/cbor": "^2.3.8", "@atcute/crypto": "^2.4.4", "@atcute/identity": "^2.0.2", "@atcute/identity-resolver": "^2.0.3", "@atcute/lexicons": "^2.1.1", "@atcute/multibase": "^1.2.5", "@atcute/uint8array": "^1.2.0", "nanoid": "^6.0.1", "valibot": "^1.5.0" } }, "sha512-8uVAeioqDm7wO0TOgmZNPTHT5xfBhIsKbpwBBwPpW6HpZoni+TpvoBm4ZZDf3cin+CdHJU4VNhMxEFowHk3mcA=="],
-
-    "@atproto/did": ["@atproto/did@0.3.0", "https://npm.flatt.tech/@atproto/did/-/did-0.3.0.tgz", { "dependencies": { "zod": "^3.23.8" } }, "sha512-raUPzUGegtW/6OxwCmM8bhZvuIMzxG5t9oWsth6Tp91Kb5fTnHV2h/KKNF1C82doeA4BdXCErTyg7ISwLbQkzA=="],
-
-    "@atproto/jwk": ["@atproto/jwk@0.6.0", "https://npm.flatt.tech/@atproto/jwk/-/jwk-0.6.0.tgz", { "dependencies": { "multiformats": "^9.9.0", "zod": "^3.23.8" } }, "sha512-bDoJPvt7TrQVi/rBfBrSSpGykhtIriKxeYCYQTiPRKFfyRhbgpElF0wPXADjIswnbzZdOwbY63az4E/CFVT3Tw=="],
-
-    "@atproto/oauth-scopes": ["@atproto/oauth-scopes@0.3.2", "https://npm.flatt.tech/@atproto/oauth-scopes/-/oauth-scopes-0.3.2.tgz", { "dependencies": { "@atproto/did": "^0.3.0", "@atproto/syntax": "^0.5.0" } }, "sha512-88awgvB9asSR86KjEXL31N9nFd1XG+QtbzEJFw5/wwEv41tS4S8c4Prqb/MAzVuFQ4OHOndYo1VDD99vGMpqTA=="],
-
-    "@atproto/oauth-types": ["@atproto/oauth-types@0.6.3", "https://npm.flatt.tech/@atproto/oauth-types/-/oauth-types-0.6.3.tgz", { "dependencies": { "@atproto/did": "^0.3.0", "@atproto/jwk": "^0.6.0", "zod": "^3.23.8" } }, "sha512-jdKuoPknJuh/WjI+mYk7agSbx9mNVMbS6Dr3k1z2YMY2oRiCQjxYBuo4MLKATbxj05nMQaZRWlHRUazoAu5Cng=="],
-
-    "@atproto/syntax": ["@atproto/syntax@0.4.3", "https://npm.flatt.tech/@atproto/syntax/-/syntax-0.4.3.tgz", { "dependencies": { "tslib": "^2.8.1" } }, "sha512-YoZUz40YAJr5nPwvCDWgodEOlt5IftZqPJvA0JDWjuZKD8yXddTwSzXSaKQAzGOpuM+/A3uXRtPzJJqlScc+iA=="],
-
-    "@badrap/valita": ["@badrap/valita@0.4.6", "https://npm.flatt.tech/@badrap/valita/-/valita-0.4.6.tgz", {}, "sha512-4kdqcjyxo/8RQ8ayjms47HCWZIF5981oE5nIenbfThKDxWXtEHKipAOWlflpPJzZx9y/JWYQkp18Awr7VuepFg=="],
 
     "@biomejs/biome": ["@biomejs/biome@2.6.11", "https://npm.flatt.tech/@biomejs/biome/-/biome-2.6.11.tgz", { "optionalDependencies": { "@biomejs/cli-android-arm64": "2.6.11", "@biomejs/cli-android-x64": "2.6.11", "@biomejs/cli-darwin-arm64": "2.6.11", "@biomejs/cli-darwin-x64": "2.6.11", "@biomejs/cli-linux-arm64": "2.6.11", "@biomejs/cli-linux-arm64-musl": "2.6.11", "@biomejs/cli-linux-x64": "2.6.11", "@biomejs/cli-linux-x64-musl": "2.6.11", "@biomejs/cli-win32-arm64": "2.6.11", "@biomejs/cli-win32-x64": "2.6.11" }, "bin": { "biome": "bin/biome" } }, "sha512-wq+B0OXvf8+cCQZmkkxA86PGQnzoDnfi5H3fKGMxVSR01eM9ujMHddkTbxGjt1uiUey/H7R6+7NJo7Z6HMY3uA=="],
 
@@ -104,8 +89,6 @@
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.11", "https://npm.flatt.tech/@biomejs/cli-win32-x64/-/cli-win32-x64-2.6.11.tgz", { "os": "win32", "cpu": "x64" }, "sha512-437Nx3EftvyX0c6HwOPmtehmgjLR5sROsNEilp7sb+6rUmYPTjItsC6AG+Cuhp/xbgi0deMQ9+lyo1CKvxwHJQ=="],
 
     "@borewit/text-codec": ["@borewit/text-codec@0.2.3", "https://npm.flatt.tech/@borewit/text-codec/-/text-codec-0.2.3.tgz", {}, "sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw=="],
-
-    "@getcirrus/oauth-provider": ["@getcirrus/oauth-provider@0.5.0", "https://npm.flatt.tech/@getcirrus/oauth-provider/-/oauth-provider-0.5.0.tgz", { "dependencies": { "@atcute/identity": "^1.1.0", "@atcute/identity-resolver": "^1.1.3", "@atcute/lexicon-resolver": "^0.1.6", "@atcute/lexicons": "^1.2.6", "@atproto/oauth-scopes": "^0.3.2", "@atproto/oauth-types": "^0.6.3", "@atproto/syntax": "^0.4.2", "jose": "^6.1.3" } }, "sha512-EsvYu50uz+9+2aRjFze/UNcuxBoCYCOsCGYtT2xAiGX5WdDzSLCbxwUs8aPVnvGIE7SEHSb9v7+zs45oYUnEQQ=="],
 
     "@mary-ext/ds-queue": ["@mary-ext/ds-queue@0.1.0", "https://npm.flatt.tech/@mary-ext/ds-queue/-/ds-queue-0.1.0.tgz", {}, "sha512-7CIK/NZrACIzPq2x8SyRFMe7glujx4v1foQfJV6/WOvfosMcn/XOX+ZzrGo3+vjIGE5aEmQpFjWO3lktnOu+xQ=="],
 
@@ -179,15 +162,11 @@
 
     "ms": ["ms@2.1.3", "https://npm.flatt.tech/ms/-/ms-2.1.3.tgz", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
 
-    "multiformats": ["multiformats@9.9.0", "https://npm.flatt.tech/multiformats/-/multiformats-9.9.0.tgz", {}, "sha512-HoMUjhH9T8DDBNT+6xzkrd9ga/XiBI4xLr58LJACwK6G3HTOPeMz4nB4KJs33L2BelrIJa7P0VuNaVF3hMYfjg=="],
-
     "nanoid": ["nanoid@6.0.2", "https://npm.flatt.tech/nanoid/-/nanoid-6.0.2.tgz", { "bin": { "nanoid": "bin/nanoid.js" } }, "sha512-hIvVOb9Qr1p/9CNNLOe0OlWvgx/ziTsVwKN/GDSsuArN2K0wDiafP3s0SWmsm7o2BdnyS8Z9Z64NFBUbn6ziBg=="],
 
     "strtok3": ["strtok3@10.10.1", "https://npm.flatt.tech/strtok3/-/strtok3-10.10.1.tgz", { "dependencies": { "@tokenizer/token": "^1.0.0" } }, "sha512-uuXU2KlNtsS0DzVX2XrWkinJexA8aKUORvf4h1sbejC8YB572RgXo5iwo3hK/io/dEp77eR2101wHZF3Tm2z9A=="],
 
     "token-types": ["token-types@6.2.1", "https://npm.flatt.tech/token-types/-/token-types-6.2.1.tgz", { "dependencies": { "@borewit/text-codec": "^0.2.3", "@tokenizer/token": "^1.0.0", "ieee754": "^1.2.1" } }, "sha512-FxXI5//am2o0yQYSKpBU+suNWz6sQOL4Mtx8joVCQ506nnf8V/S/l+9iSH2FwDLK4EyHHf0eVv6U3P6okpKWdw=="],
-
-    "tslib": ["tslib@2.9.1", "https://npm.flatt.tech/tslib/-/tslib-2.9.1.tgz", {}, "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="],
 
     "typescript": ["typescript@7.1.2", "https://npm.flatt.tech/typescript/-/typescript-7.1.2.tgz", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.1.2", "@typescript/typescript-android-arm64": "7.1.2", "@typescript/typescript-darwin-arm64": "7.1.2", "@typescript/typescript-darwin-x64": "7.1.2", "@typescript/typescript-freebsd-arm64": "7.1.2", "@typescript/typescript-freebsd-x64": "7.1.2", "@typescript/typescript-linux-arm": "7.1.2", "@typescript/typescript-linux-arm64": "7.1.2", "@typescript/typescript-linux-loong64": "7.1.2", "@typescript/typescript-linux-mips64el": "7.1.2", "@typescript/typescript-linux-ppc64": "7.1.2", "@typescript/typescript-linux-riscv64": "7.1.2", "@typescript/typescript-linux-s390x": "7.1.2", "@typescript/typescript-linux-x64": "7.1.2", "@typescript/typescript-netbsd-arm64": "7.1.2", "@typescript/typescript-netbsd-x64": "7.1.2", "@typescript/typescript-openbsd-arm64": "7.1.2", "@typescript/typescript-openbsd-x64": "7.1.2", "@typescript/typescript-sunos-x64": "7.1.2", "@typescript/typescript-win32-arm64": "7.1.2", "@typescript/typescript-win32-x64": "7.1.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog=="],
 
@@ -200,33 +179,5 @@
     "valibot": ["valibot@1.6.0", "https://npm.flatt.tech/valibot/-/valibot-1.6.0.tgz", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="],
 
     "zod": ["zod@4.6.7", "https://npm.flatt.tech/zod/-/zod-4.6.7.tgz", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
-
-    "@atcute/lexicon-doc/@atcute/identity": ["@atcute/identity@1.1.5", "https://npm.flatt.tech/@atcute/identity/-/identity-1.1.5.tgz", { "dependencies": { "@atcute/lexicons": "^1.3.1", "@badrap/valita": "^0.4.6" } }, "sha512-5i9nl1UVnBDPCumUwrLNl4BZpGvQ/XABEXbjhiw3PQwRUfpQA8FqByDGxXy2gWpFDrNvQ9yVuOoNsjzxJgjjVA=="],
-
-    "@atcute/lexicon-doc/@atcute/lexicons": ["@atcute/lexicons@1.3.1", "https://npm.flatt.tech/@atcute/lexicons/-/lexicons-1.3.1.tgz", { "dependencies": { "@atcute/uint8array": "^1.1.1", "@atcute/util-text": "^1.3.1", "@standard-schema/spec": "^1.1.0", "esm-env": "^1.2.2" } }, "sha512-2JVxDmHt+QwsUoPyVYWIN7ZLRLfLx4GeJxKFjA9ofStuby9hCMv7Q4GAPIXuJD8wPv8vrnhr1yRNQhiJX+bthw=="],
-
-    "@atproto/did/zod": ["zod@3.25.76", "https://npm.flatt.tech/zod/-/zod-3.25.76.tgz", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
-
-    "@atproto/jwk/zod": ["zod@3.25.76", "https://npm.flatt.tech/zod/-/zod-3.25.76.tgz", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
-
-    "@atproto/oauth-scopes/@atproto/syntax": ["@atproto/syntax@0.5.4", "https://npm.flatt.tech/@atproto/syntax/-/syntax-0.5.4.tgz", { "dependencies": { "tslib": "^2.8.1" } }, "sha512-9XJOpMAgsGFxMEIp8nJ8AIWv+krrY1xQMj+wULbbXhQztQV+9aZ0TbG9Jtn3Op2or8Kr6OqyWR4ga9Z189kKDw=="],
-
-    "@atproto/oauth-types/zod": ["zod@3.25.76", "https://npm.flatt.tech/zod/-/zod-3.25.76.tgz", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
-
-    "@getcirrus/oauth-provider/@atcute/identity": ["@atcute/identity@1.1.5", "https://npm.flatt.tech/@atcute/identity/-/identity-1.1.5.tgz", { "dependencies": { "@atcute/lexicons": "^1.3.1", "@badrap/valita": "^0.4.6" } }, "sha512-5i9nl1UVnBDPCumUwrLNl4BZpGvQ/XABEXbjhiw3PQwRUfpQA8FqByDGxXy2gWpFDrNvQ9yVuOoNsjzxJgjjVA=="],
-
-    "@getcirrus/oauth-provider/@atcute/identity-resolver": ["@atcute/identity-resolver@1.2.3", "https://npm.flatt.tech/@atcute/identity-resolver/-/identity-resolver-1.2.3.tgz", { "dependencies": { "@atcute/lexicons": "^1.3.1", "@atcute/util-fetch": "^1.0.5", "@badrap/valita": "^0.4.6" }, "peerDependencies": { "@atcute/identity": "^1.0.0" } }, "sha512-q891zLUMtgoD60y5Pv2YmTg4wIf4ipFuIhZlIuQTTB7qM9sGxmBbe2quzTRCTl3pnsLEmTz7l+3Dszgoutsp5w=="],
-
-    "@getcirrus/oauth-provider/@atcute/lexicon-resolver": ["@atcute/lexicon-resolver@0.1.7", "https://npm.flatt.tech/@atcute/lexicon-resolver/-/lexicon-resolver-0.1.7.tgz", { "dependencies": { "@atcute/crypto": "^2.4.1", "@atcute/lexicon-doc": "^2.2.1", "@atcute/lexicons": "^1.3.1", "@atcute/repo": "^0.1.5", "@atcute/util-fetch": "^1.0.5", "@badrap/valita": "^0.4.6" }, "peerDependencies": { "@atcute/identity": "^1.1.0", "@atcute/identity-resolver": "^1.1.3" } }, "sha512-b9a02EZXmlBCXTCmnteoQ9R7ohF9ZV1kEKuLdjIwhOV2d9GWnkgu1si/snB9q1HsN/H8E7bjrNFchL3cgy6xcA=="],
-
-    "@getcirrus/oauth-provider/@atcute/lexicons": ["@atcute/lexicons@1.3.1", "https://npm.flatt.tech/@atcute/lexicons/-/lexicons-1.3.1.tgz", { "dependencies": { "@atcute/uint8array": "^1.1.1", "@atcute/util-text": "^1.3.1", "@standard-schema/spec": "^1.1.0", "esm-env": "^1.2.2" } }, "sha512-2JVxDmHt+QwsUoPyVYWIN7ZLRLfLx4GeJxKFjA9ofStuby9hCMv7Q4GAPIXuJD8wPv8vrnhr1yRNQhiJX+bthw=="],
-
-    "@getcirrus/oauth-provider/@atcute/identity-resolver/@atcute/util-fetch": ["@atcute/util-fetch@1.0.5", "https://npm.flatt.tech/@atcute/util-fetch/-/util-fetch-1.0.5.tgz", { "dependencies": { "@badrap/valita": "^0.4.6" } }, "sha512-qjHj01BGxjSjIFdPiAjSARnodJIIyKxnCMMEcXMESo9TAyND6XZQqrie5fia+LlYWVXdpsTds8uFQwc9jdKTig=="],
-
-    "@getcirrus/oauth-provider/@atcute/lexicon-resolver/@atcute/repo": ["@atcute/repo@0.1.5", "https://npm.flatt.tech/@atcute/repo/-/repo-0.1.5.tgz", { "dependencies": { "@atcute/car": "^5.1.2", "@atcute/cbor": "^2.3.3", "@atcute/cid": "^2.4.1", "@atcute/crypto": "^2.4.1", "@atcute/lexicons": "^1.3.1", "@atcute/mst": "^1.0.1", "@atcute/uint8array": "^1.1.1" } }, "sha512-VFQhAJmgD2oX7Zz6zNRKZeWwYPJu5JsluNt2UiOCXdnbhAPC9z9SdhLzPceWeZB1a/IuFTMgIgDE5SGUZmgJCg=="],
-
-    "@getcirrus/oauth-provider/@atcute/lexicon-resolver/@atcute/util-fetch": ["@atcute/util-fetch@1.0.5", "https://npm.flatt.tech/@atcute/util-fetch/-/util-fetch-1.0.5.tgz", { "dependencies": { "@badrap/valita": "^0.4.6" } }, "sha512-qjHj01BGxjSjIFdPiAjSARnodJIIyKxnCMMEcXMESo9TAyND6XZQqrie5fia+LlYWVXdpsTds8uFQwc9jdKTig=="],
-
-    "@getcirrus/oauth-provider/@atcute/lexicon-resolver/@atcute/repo/@atcute/car": ["@atcute/car@5.1.2", "https://npm.flatt.tech/@atcute/car/-/car-5.1.2.tgz", { "dependencies": { "@atcute/cbor": "^2.3.3", "@atcute/cid": "^2.4.1", "@atcute/uint8array": "^1.1.1", "@atcute/varint": "^2.0.0" } }, "sha512-OCMwkNQtzkSwuWzyBFLF6w7YGYu7qJXkcDaYp618FyVnbqVsDr9fsfGEZ+p5FjYuvruZOXUH/PlZ2hRjavSEYg=="],
   }
 }

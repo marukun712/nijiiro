@@ -16,9 +16,9 @@ import {
 	json,
 	type XRPCRouter,
 } from "@atcute/xrpc-server";
-import config from "../../../config.ts";
-import type { RepoService, WriteOp } from "../services/repo.ts";
-import { withErrorLog } from "../util.ts";
+import config from "../../../../config.ts";
+import { withErrorLog } from "../../../utils/log.ts";
+import type { RepoService, WriteOp } from "../../services/repo/repo.ts";
 
 type WriteEntry =
 	| ComAtprotoRepoApplyWrites.Create

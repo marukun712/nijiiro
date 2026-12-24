@@ -6,15 +6,10 @@ const keypair = await Secp256k1PrivateKeyExportable.createKeypair();
 const signingKeyHex = await keypair.exportPrivateKey("rawHex");
 const didKey = await keypair.exportPublicKey("did");
 
-const jwtSecret = Buffer.from(
-	crypto.getRandomValues(new Uint8Array(32)),
-).toString("hex");
-
 const adminPasswordBytes = crypto.getRandomValues(new Uint8Array(16));
 const adminPassword = Buffer.from(adminPasswordBytes).toString("base64");
 
 console.log(`REPO_SIGNING_KEY=${signingKeyHex}`);
-console.log(`JWT_SECRET=${jwtSecret}`);
 console.log(`ADMIN_PASSWORD=${adminPassword}`);
 console.log(`REPO_SIGNING_KEY_DID=${didKey}`);
 
