@@ -5,6 +5,7 @@ import { Secp256k1PrivateKeyExportable } from "@atcute/crypto";
 import { isNsid } from "@atcute/lexicons/syntax";
 import { MemoryBlockStore, NodeStore, NodeWrangler } from "@atcute/mst";
 import { now as tidNow } from "@atcute/tid";
+import { REPO_DIR } from "./paths.ts";
 import { listAllCollections, readAllRecords } from "./store/json.ts";
 
 function getEnv(name: string): string {
@@ -69,7 +70,7 @@ export async function build(isStatic: boolean): Promise<void> {
 	const commitCidStr = CID.toString(commitCid);
 	await memory.put(commitCidStr, commitBytes);
 
-	const rootFile = Bun.file("./repo/refs/root");
+	const rootFile = Bun.file(`${REPO_DIR}/refs/root`);
 	const rootExists = await rootFile.exists();
 	let prevRoot: string | null = null;
 	if (rootExists) {
@@ -77,21 +78,21 @@ export async function build(isStatic: boolean): Promise<void> {
 		prevRoot = text.trim();
 	}
 
-	console.log("[build] cleaning ./repo");
-	await rm("./repo", { recursive: true, force: true });
-	await mkdir("./repo", { recursive: true });
+	console.log("[build] cleaning", REPO_DIR);
+	await rm(REPO_DIR, { recursive: true, force: true });
+	await mkdir(REPO_DIR, { recursive: true });
 
 	console.log("[build] writing blocks");
 	for (const [cidStr, bytes] of memory.blocks) {
-		await Bun.write(`./repo/${cidStr}`, bytes);
+		await Bun.write(`${REPO_DIR}/${cidStr}`, bytes);
 	}
 
 	console.log("[build] writing refs");
-	await mkdir("./repo/refs", { recursive: true });
-	await Bun.write("./repo/refs/root", commitCidStr);
+	await mkdir(`${REPO_DIR}/refs`, { recursive: true });
+	await Bun.write(`${REPO_DIR}/refs/root`, commitCidStr);
 
 	if (isStatic && prevRoot !== commitCidStr) {
-		await Bun.write("./repo/refs/status", "1");
+		await Bun.write(`${REPO_DIR}/refs/status`, "1");
 	}
 
 	console.log("[build] done. root:", commitCidStr);

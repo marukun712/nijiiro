@@ -1,9 +1,8 @@
-import config from "../../../config.ts";
-
 export function handleWellKnown(
 	pathname: string,
 	did: string,
 	pdsUrl: string,
+	didDoc: Record<string, unknown>,
 ): Response | null {
 	const origin = new URL(pdsUrl).origin;
 	if (pathname === "/.well-known/oauth-protected-resource") {
@@ -37,7 +36,7 @@ export function handleWellKnown(
 	}
 	if (pathname === "/.well-known/did.json") {
 		console.log("[main] serving did.json");
-		return new Response(JSON.stringify(config.didDoc, null, 2), {
+		return new Response(JSON.stringify(didDoc, null, 2), {
 			headers: {
 				"content-type": "application/json",
 				"access-control-allow-origin": "*",

@@ -16,7 +16,6 @@ import {
 	json,
 	type XRPCRouter,
 } from "@atcute/xrpc-server";
-import config from "../../../../config.ts";
 import { withErrorLog } from "../../../utils/log.ts";
 import type { RepoService, WriteOp } from "../../services/repo/repo.ts";
 
@@ -58,6 +57,7 @@ export function registerRepoHandlers(
 	router: XRPCRouter,
 	service: RepoService,
 	handle: string,
+	didDoc: Record<string, unknown>,
 	verifyToken: (req: Request) => Promise<void>,
 ) {
 	router.addProcedure(ComAtprotoRepoApplyWrites, {
@@ -190,7 +190,7 @@ export function registerRepoHandlers(
 				return json({
 					handle,
 					did: service.did,
-					didDoc: config.didDoc,
+					didDoc,
 					collections,
 					handleIsCorrect: true,
 				});

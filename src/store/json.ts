@@ -1,14 +1,12 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import { z } from "zod";
-import config from "../../config.ts";
+import { RECORDS_DIR } from "../paths.ts";
 
 const recordSchema = z.record(z.string(), z.unknown());
 
 function collectionDir(collection: string): string {
-	const override = config.collections[collection];
-	if (override) return override;
-	return `${config.defaultPath}/${collection}`;
+	return `${RECORDS_DIR}/${collection}`;
 }
 
 function recordPath(collection: string, rkey: string): string {
@@ -70,21 +68,11 @@ export async function readAllRecords(
 }
 
 export async function listAllCollections(): Promise<string[]> {
-	const collections = new Set<string>();
-	const overridden = new Set(Object.keys(config.collections));
-
-	if (existsSync(config.defaultPath)) {
-		const entries = await readdir(config.defaultPath, { withFileTypes: true });
-		for (const entry of entries) {
-			if (entry.isDirectory() && !overridden.has(entry.name)) {
-				collections.add(entry.name);
-			}
-		}
+	if (!existsSync(RECORDS_DIR)) return [];
+	const collections: string[] = [];
+	const entries = await readdir(RECORDS_DIR, { withFileTypes: true });
+	for (const entry of entries) {
+		if (entry.isDirectory()) collections.push(entry.name);
 	}
-
-	for (const collection of Object.keys(config.collections)) {
-		collections.add(collection);
-	}
-
-	return Array.from(collections);
+	return collections;
 }

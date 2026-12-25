@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import * as CID from "@atcute/cid";
-import config from "../../config.ts";
+import { RECORDS_DIR } from "../paths.ts";
 
-const blobDir = `${config.defaultPath}/blobs`;
+const blobDir = `${RECORDS_DIR}/blobs`;
 
 export async function putBlob(bytes: Uint8Array): Promise<string> {
 	const cid = await CID.create(CID.CODEC_RAW, bytes);

@@ -1,0 +1,8 @@
+.git
+.direnv
+.env
+node_modules
+records
+repo
+data
+config.ts

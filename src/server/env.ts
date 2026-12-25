@@ -1,5 +1,5 @@
 function getEnv(name: string, fallback?: string): string {
-	const value = process.env[name] ?? fallback;
+	const value = process.env[name] || fallback;
 	if (value === undefined) throw new Error(`missing required env var: ${name}`);
 	return value;
 }
