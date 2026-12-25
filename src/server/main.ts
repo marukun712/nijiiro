@@ -76,7 +76,7 @@ const server = Bun.serve<SubscriberData>({
 		close: (ws) => firehose.removeSubscriber(ws),
 	},
 	fetch: async (req, server) => {
-		if (req.method === "OPTIONS") return handlePreflight();
+		if (req.method === "OPTIONS") return handlePreflight(req);
 		const res = await route(req, server);
 		return res && withCors(res);
 	},
