@@ -3,6 +3,7 @@ import { z } from "zod";
 export const parSchema = z.object({
 	client_id: z.string().min(1),
 	response_type: z.literal("code"),
+	response_mode: z.enum(["query", "fragment"]).default("query"),
 	redirect_uri: z.string().min(1),
 	code_challenge: z.string().min(1),
 	code_challenge_method: z.literal("S256"),

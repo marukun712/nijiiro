@@ -39,6 +39,6 @@ export async function emitBuildSync(
 
 	console.log("[main] static build detected, emitting #sync");
 	const syncCarBytes = await service.getSyncCarBytes();
-	firehose.emitSync(service.did, service.commitRev, syncCarBytes);
+	firehose.emitSync(service.commitRev, syncCarBytes);
 	await statusFile.delete();
 }

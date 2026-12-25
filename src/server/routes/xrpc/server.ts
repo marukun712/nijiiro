@@ -5,13 +5,13 @@ import {
 import { isDid, isHandle } from "@atcute/lexicons/syntax";
 import type { XRPCRouter } from "@atcute/xrpc-server";
 import { json } from "@atcute/xrpc-server";
-import { withErrorLog } from "../../../utils/log.ts";
+import type { VerifyToken } from "../../services/auth/auth.ts";
 
 export function registerServerHandlers(
 	router: XRPCRouter,
 	did: string,
 	handle: string,
-	verifyToken: (req: Request) => Promise<void>,
+	verifyToken: VerifyToken,
 ) {
 	if (!isDid(did)) {
 		throw new Error(`configured DID is invalid: ${did}`);
@@ -24,26 +24,21 @@ export function registerServerHandlers(
 
 	router.addQuery(ComAtprotoServerDescribeServer.mainSchema, {
 		handler: () =>
-			withErrorLog("describeServer", () =>
-				Promise.resolve(
-					json({
-						did: validDid,
-						availableUserDomains: [],
-					}),
-				),
-			),
+			json({
+				did: validDid,
+				availableUserDomains: [],
+			}),
 	});
 
 	router.addQuery(ComAtprotoServerGetSession.mainSchema, {
-		handler: ({ request }) =>
-			withErrorLog("getSession", async () => {
-				await verifyToken(request);
+		handler: async ({ request }) => {
+			await verifyToken(request);
 
-				return json({
-					did: validDid,
-					handle: validHandle,
-					active: true,
-				});
-			}),
+			return json({
+				did: validDid,
+				handle: validHandle,
+				active: true,
+			});
+		},
 	});
 }

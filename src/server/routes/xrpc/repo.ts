@@ -14,9 +14,10 @@ import { now as tidNow } from "@atcute/tid";
 import {
 	InternalServerError,
 	json,
+	XRPCError,
 	type XRPCRouter,
 } from "@atcute/xrpc-server";
-import { withErrorLog } from "../../../utils/log.ts";
+import type { VerifyToken } from "../../services/auth/auth.ts";
 import type { RepoService, WriteOp } from "../../services/repo/repo.ts";
 
 type WriteEntry =
@@ -58,166 +59,160 @@ export function registerRepoHandlers(
 	service: RepoService,
 	handle: string,
 	didDoc: Record<string, unknown>,
-	verifyToken: (req: Request) => Promise<void>,
+	verifyToken: VerifyToken,
 ) {
 	router.addProcedure(ComAtprotoRepoApplyWrites, {
-		handler: ({ input, request }) =>
-			withErrorLog("applyWrites", async () => {
-				console.log("[handler] applyWrites:", input.writes.length, "ops");
-				await verifyToken(request);
-				const ops = input.writes.map(toWriteOp);
-				const { commit, items } = await service.applyWrites(ops);
+		handler: async ({ input, request }) => {
+			console.log("[handler] applyWrites:", input.writes.length, "ops");
+			const ops = input.writes.map(toWriteOp);
+			await verifyToken(request, (p) => {
+				for (const op of ops) {
+					p.assertRepo({ collection: op.collection, action: op.action });
+				}
+			});
+			const { commit, items } = await service.applyWrites(ops);
 
-				const results = items.map((item) => {
-					if (item.type === "delete") {
-						return {
-							$type: "com.atproto.repo.applyWrites#deleteResult" as const,
-						};
-					}
+			const results = items.map((item) => {
+				if (item.type === "delete") {
 					return {
-						$type: `com.atproto.repo.applyWrites#${item.type}Result` as const,
-						uri: toUri(item.uri),
-						cid: item.cid,
+						$type: "com.atproto.repo.applyWrites#deleteResult" as const,
 					};
-				});
+				}
+				return {
+					$type: `com.atproto.repo.applyWrites#${item.type}Result` as const,
+					uri: toUri(item.uri),
+					cid: item.cid,
+				};
+			});
 
-				return json({ commit, results });
-			}),
+			return json({ commit, results });
+		},
 	});
 
 	router.addProcedure(ComAtprotoRepoCreateRecord, {
-		handler: ({ input, request }) =>
-			withErrorLog("createRecord", async () => {
-				console.log("[handler] createRecord:", input.collection);
-				await verifyToken(request);
-				const rkey = input.rkey ?? tidNow();
-				const result = await service.createRecord(
-					input.collection,
-					rkey,
-					input.record,
-				);
-				return json({ ...result, uri: toUri(result.uri) });
-			}),
+		handler: async ({ input, request }) => {
+			console.log("[handler] createRecord:", input.collection);
+			await verifyToken(request, (p) =>
+				p.assertRepo({ collection: input.collection, action: "create" }),
+			);
+			const rkey = input.rkey ?? tidNow();
+			const result = await service.createRecord(
+				input.collection,
+				rkey,
+				input.record,
+			);
+			return json({ ...result, uri: toUri(result.uri) });
+		},
 	});
 
 	router.addProcedure(ComAtprotoRepoPutRecord, {
-		handler: ({ input, request }) =>
-			withErrorLog("putRecord", async () => {
-				console.log(
-					"[handler] putRecord:",
-					`${input.collection}/${input.rkey}`,
-				);
-				await verifyToken(request);
-				const result = await service.putRecord(
-					input.collection,
-					input.rkey,
-					input.record,
-				);
-				return json({ ...result, uri: toUri(result.uri) });
-			}),
+		handler: async ({ input, request }) => {
+			console.log("[handler] putRecord:", `${input.collection}/${input.rkey}`);
+			await verifyToken(request, (p) => {
+				p.assertRepo({ collection: input.collection, action: "create" });
+				p.assertRepo({ collection: input.collection, action: "update" });
+			});
+			const result = await service.putRecord(
+				input.collection,
+				input.rkey,
+				input.record,
+			);
+			return json({ ...result, uri: toUri(result.uri) });
+		},
 	});
 
 	router.addProcedure(ComAtprotoRepoDeleteRecord, {
-		handler: ({ input, request }) =>
-			withErrorLog("deleteRecord", async () => {
-				console.log(
-					"[handler] deleteRecord:",
-					`${input.collection}/${input.rkey}`,
-				);
-				await verifyToken(request);
-				const result = await service.deleteRecord(input.collection, input.rkey);
-				return json(result);
-			}),
+		handler: async ({ input, request }) => {
+			console.log(
+				"[handler] deleteRecord:",
+				`${input.collection}/${input.rkey}`,
+			);
+			await verifyToken(request, (p) =>
+				p.assertRepo({ collection: input.collection, action: "delete" }),
+			);
+			const result = await service.deleteRecord(input.collection, input.rkey);
+			return json(result);
+		},
 	});
 
 	router.addQuery(ComAtprotoRepoGetRecord, {
-		handler: ({ params }) =>
-			withErrorLog("getRecord", async () => {
-				console.log(
-					"[handler] getRecord:",
-					`${params.collection}/${params.rkey}`,
-				);
-				const record = await service.getRecord(params.collection, params.rkey);
-				if (!record) {
-					return new Response(
-						JSON.stringify({
-							error: "RecordNotFound",
-							message: "record not found",
-						}),
-						{ status: 400, headers: { "content-type": "application/json" } },
-					);
-				}
-				return json({ ...record, uri: toUri(record.uri), value: record.value });
-			}),
+		handler: async ({ params }) => {
+			console.log(
+				"[handler] getRecord:",
+				`${params.collection}/${params.rkey}`,
+			);
+			const record = await service.getRecord(params.collection, params.rkey);
+			if (!record) {
+				throw new XRPCError({
+					status: 400,
+					error: "RecordNotFound",
+					message: "record not found",
+				});
+			}
+			return json({ ...record, uri: toUri(record.uri), value: record.value });
+		},
 	});
 
 	router.addQuery(ComAtprotoRepoListRecords, {
-		handler: ({ params }) =>
-			withErrorLog("listRecords", async () => {
-				console.log(
-					"[handler] listRecords:",
-					params.collection,
-					"limit:",
-					params.limit ?? 50,
-				);
-				const records = await service.listRecords(
-					params.collection,
-					params.limit ?? 50,
-				);
-				return json({
-					records: records.map((r) => ({ ...r, uri: toUri(r.uri) })),
-				});
-			}),
+		handler: async ({ params }) => {
+			console.log(
+				"[handler] listRecords:",
+				params.collection,
+				"limit:",
+				params.limit ?? 50,
+			);
+			const records = await service.listRecords(
+				params.collection,
+				params.limit ?? 50,
+			);
+			return json({
+				records: records.map((r) => ({ ...r, uri: toUri(r.uri) })),
+			});
+		},
 	});
 
 	router.addQuery(ComAtprotoRepoDescribeRepo, {
-		handler: () =>
-			withErrorLog("describeRepo", async () => {
-				if (!isHandle(handle)) {
-					throw new InternalServerError({
-						message: `configured handle is invalid: ${handle}`,
-					});
-				}
-				if (!isDid(service.did)) {
-					throw new InternalServerError({
-						message: `repo did is invalid: ${service.did}`,
-					});
-				}
-
-				const rawCollections = await service.getCollections();
-				const collections = rawCollections.filter(isNsid);
-
-				return json({
-					handle,
-					did: service.did,
-					didDoc,
-					collections,
-					handleIsCorrect: true,
+		handler: async () => {
+			if (!isHandle(handle)) {
+				throw new InternalServerError({
+					message: `configured handle is invalid: ${handle}`,
 				});
-			}),
+			}
+			if (!isDid(service.did)) {
+				throw new InternalServerError({
+					message: `repo did is invalid: ${service.did}`,
+				});
+			}
+
+			const rawCollections = await service.getCollections();
+			const collections = rawCollections.filter(isNsid);
+
+			return json({
+				handle,
+				did: service.did,
+				didDoc,
+				collections,
+				handleIsCorrect: true,
+			});
+		},
 	});
 
 	router.addProcedure(ComAtprotoRepoUploadBlob, {
-		handler: ({ request }) =>
-			withErrorLog("uploadBlob", async () => {
-				await verifyToken(request);
-				const bytes = await request.bytes();
-				const mimeType =
-					request.headers.get("content-type") ?? "application/octet-stream";
-				console.log(
-					"[handler] uploadBlob:",
+		handler: async ({ request }) => {
+			const mimeType =
+				request.headers.get("content-type") ?? "application/octet-stream";
+			await verifyToken(request, (p) => p.assertBlob({ mime: mimeType }));
+			const bytes = await request.bytes();
+			console.log("[handler] uploadBlob:", mimeType, `(${bytes.length} bytes)`);
+			const { ref, size } = await service.putBlob(bytes);
+			return json({
+				blob: {
+					$type: "blob",
+					ref: { $link: ref },
 					mimeType,
-					`(${bytes.length} bytes)`,
-				);
-				const { ref, size } = await service.putBlob(bytes);
-				return json({
-					blob: {
-						$type: "blob",
-						ref: { $link: ref },
-						mimeType,
-						size,
-					},
-				});
-			}),
+					size,
+				},
+			});
+		},
 	});
 }

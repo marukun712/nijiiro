@@ -1,9 +1,18 @@
-import { encode, toBytes } from "@atcute/cbor";
-import type { ServerWebSocket } from "bun";
+import type { ComAtprotoSyncSubscribeRepos } from "@atcute/atproto";
+import { toBytes } from "@atcute/cbor";
+import type { Did } from "@atcute/lexicons/syntax";
 
 const BUFFER_SIZE = 100;
 
-export type SubscriberData = { cursor?: number };
+type SyncMessage = ComAtprotoSyncSubscribeRepos.Sync & {
+	$type: "com.atproto.sync.subscribeRepos#sync";
+};
+
+type Message =
+	| (ComAtprotoSyncSubscribeRepos.Commit & {
+			$type: "com.atproto.sync.subscribeRepos#commit";
+	  })
+	| SyncMessage;
 
 export type CommitOp = {
 	action: "create" | "update" | "delete";
@@ -13,7 +22,6 @@ export type CommitOp = {
 };
 
 export type CommitData = {
-	did: string;
 	rev: string;
 	since: string | null;
 	commitCid: string;
@@ -22,35 +30,12 @@ export type CommitData = {
 	prevData: string | null;
 };
 
-function encodeFrame(header: unknown, payload: unknown): Uint8Array {
-	const headerBytes = encode(header);
-	const payloadBytes = encode(payload);
-	const frame = new Uint8Array(headerBytes.length + payloadBytes.length);
-	frame.set(headerBytes, 0);
-	frame.set(payloadBytes, headerBytes.length);
-	return frame;
-}
-
-export function encodeErrorFrame(error: string, message?: string): Uint8Array {
-	return encodeFrame({ op: -1 }, { error, ...(message ? { message } : {}) });
-}
-
-export function encodeSyncFrame(
-	did: string,
-	rev: string,
-	seq: number,
-	blocks: Uint8Array,
-): Uint8Array {
-	return encodeFrame(
-		{ op: 1, t: "#sync" },
-		{ seq, did, time: new Date().toISOString(), rev, blocks: toBytes(blocks) },
-	);
-}
-
 export class FirehoseService {
-	private subscribers = new Set<ServerWebSocket<SubscriberData>>();
-	private buffer: { seq: number; frame: Uint8Array }[] = [];
+	private buffer: Message[] = [];
+	private waiters = new Set<() => void>();
 	lastSeq = Date.now();
+
+	constructor(private did: Did) {}
 
 	nextSeq(): number {
 		const now = Date.now();
@@ -58,69 +43,69 @@ export class FirehoseService {
 		return this.lastSeq;
 	}
 
-	emit(data: CommitData): void {
-		const seq = this.nextSeq();
-		const frame = encodeFrame(
-			{ op: 1, t: "#commit" },
-			{
-				seq,
-				did: data.did,
-				time: new Date().toISOString(),
-				repo: data.did,
-				rev: data.rev,
-				since: data.since,
-				commit: { $link: data.commitCid },
-				blocks: toBytes(data.diffCar),
-				ops: data.ops.map((op) => ({
-					action: op.action,
-					path: op.path,
-					cid: op.cid !== null ? { $link: op.cid } : null,
-					...(op.prev !== undefined ? { prev: { $link: op.prev } } : {}),
-				})),
-				prevData: data.prevData !== null ? { $link: data.prevData } : null,
-			},
-		);
-		this.buffer.push({ seq, frame });
+	private publish(message: Message): void {
+		this.buffer.push(message);
 		if (this.buffer.length > BUFFER_SIZE) this.buffer.shift();
-		for (const ws of this.subscribers) {
-			if (ws.readyState === WebSocket.OPEN) {
-				ws.send(frame);
-			}
-		}
+		for (const wake of this.waiters) wake();
+		this.waiters.clear();
 	}
 
-	getBackfill(cursor: number): { frames: Uint8Array[]; expired: boolean } {
-		if (cursor > this.lastSeq) {
-			return { frames: [], expired: false };
-		}
-		if (this.buffer.length === 0 || cursor < this.buffer[0].seq) {
-			return { frames: [], expired: true };
-		}
-		const idx = this.buffer.findIndex((e) => e.seq > cursor);
-		if (idx === -1) return { frames: [], expired: false };
+	emit(data: CommitData): void {
+		this.publish({
+			$type: "com.atproto.sync.subscribeRepos#commit",
+			seq: this.nextSeq(),
+			repo: this.did,
+			time: new Date().toISOString(),
+			rev: data.rev,
+			since: data.since,
+			commit: { $link: data.commitCid },
+			blocks: toBytes(data.diffCar),
+			ops: data.ops.map((op) => ({
+				action: op.action,
+				path: op.path,
+				cid: op.cid !== null ? { $link: op.cid } : null,
+				prev: op.prev !== undefined ? { $link: op.prev } : undefined,
+			})),
+			prevData: data.prevData !== null ? { $link: data.prevData } : undefined,
+			blobs: [],
+			rebase: false,
+			tooBig: false,
+		});
+	}
+
+	createSync(rev: string, blocks: Uint8Array): SyncMessage {
 		return {
-			frames: this.buffer.slice(idx).map((e) => e.frame),
-			expired: false,
+			$type: "com.atproto.sync.subscribeRepos#sync",
+			seq: this.nextSeq(),
+			did: this.did,
+			time: new Date().toISOString(),
+			rev,
+			blocks: toBytes(blocks),
 		};
 	}
 
-	emitSync(did: string, rev: string, blocks: Uint8Array): void {
-		const seq = this.nextSeq();
-		const frame = encodeSyncFrame(did, rev, seq, blocks);
-		this.buffer.push({ seq, frame });
-		if (this.buffer.length > BUFFER_SIZE) this.buffer.shift();
-		for (const ws of this.subscribers) {
-			if (ws.readyState === WebSocket.OPEN) {
-				ws.send(frame);
+	emitSync(rev: string, blocks: Uint8Array): void {
+		this.publish(this.createSync(rev, blocks));
+	}
+
+	isExpired(cursor: number): boolean {
+		return this.buffer.length === 0 || cursor < this.buffer[0].seq;
+	}
+
+	async *listen(cursor: number, signal: AbortSignal): AsyncGenerator<Message> {
+		let wake = () => {};
+		signal.addEventListener("abort", () => wake());
+		while (!signal.aborted) {
+			const next = this.buffer.find((message) => message.seq > cursor);
+			if (next) {
+				cursor = next.seq;
+				yield next;
+				continue;
 			}
+			await new Promise<void>((resolve) => {
+				wake = resolve;
+				this.waiters.add(resolve);
+			});
 		}
-	}
-
-	addSubscriber(ws: ServerWebSocket<SubscriberData>): void {
-		this.subscribers.add(ws);
-	}
-
-	removeSubscriber(ws: ServerWebSocket<SubscriberData>): void {
-		this.subscribers.delete(ws);
 	}
 }

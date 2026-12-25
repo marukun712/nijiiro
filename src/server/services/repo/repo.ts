@@ -1,4 +1,4 @@
-import { writeCarStream } from "@atcute/car";
+import { writeCar, writeCarStream } from "@atcute/car";
 import { decode } from "@atcute/cbor";
 import type { CidLink } from "@atcute/cid";
 import * as CID from "@atcute/cid";
@@ -130,13 +130,10 @@ export class RepoService {
 		if (!commitBytes) {
 			throw new InternalServerError({ message: "commit block missing" });
 		}
-		async function* blocks() {
-			yield {
-				cid: CID.fromString(rootCid).bytes,
-				data: commitBytes as Uint8Array,
-			};
-		}
-		return collectStream(writeCarStream([{ $link: rootCid }], blocks()));
+		return writeCar(
+			[{ $link: rootCid }],
+			[{ cid: CID.fromString(rootCid).bytes, data: commitBytes }],
+		);
 	}
 
 	private async rebuild(): Promise<void> {
@@ -183,7 +180,6 @@ export class RepoService {
 		const newCid = this.requireCidLink(cidLink, `${collection}/${rkey}`).$link;
 		const diffCar = await this.computeDiffCar(oldCids);
 		this.onCommit?.({
-			did: this.ctx.commit.did,
 			rev: this.ctx.commit.rev,
 			since,
 			commitCid: this.ctx.rootCid,
@@ -227,7 +223,6 @@ export class RepoService {
 		const op: CommitOp = { action, path: `${collection}/${rkey}`, cid: newCid };
 		if (prev !== undefined) op.prev = prev;
 		this.onCommit?.({
-			did: this.ctx.commit.did,
 			rev: this.ctx.commit.rev,
 			since,
 			commitCid: this.ctx.rootCid,
@@ -262,7 +257,6 @@ export class RepoService {
 		};
 		if (existing) op.prev = existing.cid;
 		this.onCommit?.({
-			did: this.ctx.commit.did,
 			rev: this.ctx.commit.rev,
 			since,
 			commitCid: this.ctx.rootCid,
@@ -335,7 +329,6 @@ export class RepoService {
 			};
 		});
 		this.onCommit?.({
-			did: this.ctx.commit.did,
 			rev: this.ctx.commit.rev,
 			since,
 			commitCid: this.ctx.rootCid,

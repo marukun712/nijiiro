@@ -1,4 +1,8 @@
 import { AuthRequiredError, ForbiddenError } from "@atcute/xrpc-server";
+import {
+	ScopeMissingError,
+	ScopePermissionsTransition,
+} from "@atproto/oauth-scopes";
 import { checkDpop, getNonce } from "./dpop.ts";
 import { accessTokens, type Session } from "./store.ts";
 
@@ -49,13 +53,29 @@ export async function checkAuth(req: Request): Promise<Response | null> {
 	return null;
 }
 
-export async function verifyToken(req: Request): Promise<void> {
+export type PermissionCheck = (permissions: ScopePermissionsTransition) => void;
+
+export type VerifyToken = (
+	req: Request,
+	check?: PermissionCheck,
+) => Promise<void>;
+
+export async function verifyToken(
+	req: Request,
+	check?: PermissionCheck,
+): Promise<void> {
 	const token = getAccessToken(req);
 	const session = token ? findSession(token) : null;
 	if (!session) {
 		throw new AuthRequiredError({ message: "authentication required" });
 	}
-	if (!session.scope.split(" ").includes("transition:generic")) {
-		throw new ForbiddenError({ message: "transition:generic scope required" });
+	if (!check) return;
+	try {
+		check(new ScopePermissionsTransition(session.scope));
+	} catch (err) {
+		if (err instanceof ScopeMissingError) {
+			throw new ForbiddenError({ message: err.message });
+		}
+		throw err;
 	}
 }

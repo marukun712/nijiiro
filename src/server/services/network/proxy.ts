@@ -1,5 +1,6 @@
 import { posix } from "node:path";
 import type { PrivateKey } from "@atcute/crypto";
+import { getAtprotoServiceEndpoint } from "@atcute/identity";
 import {
 	CompositeDidDocumentResolver,
 	PlcDidDocumentResolver,
@@ -7,8 +8,13 @@ import {
 } from "@atcute/identity-resolver";
 import type { Did, Nsid } from "@atcute/lexicons/syntax";
 import { isDid, isNsid } from "@atcute/lexicons/syntax";
-import { XRPCError } from "@atcute/xrpc-server";
+import {
+	type FetchMiddleware,
+	InvalidRequestError,
+	XRPCError,
+} from "@atcute/xrpc-server";
 import { createServiceJwt } from "@atcute/xrpc-server/auth";
+import type { VerifyToken } from "../auth/auth.ts";
 import { isPrivateHost } from "../auth/client.ts";
 
 const didResolver = new CompositeDidDocumentResolver({
@@ -37,7 +43,7 @@ async function resolveService(
 	if (hashIdx === -1) return null;
 
 	const did = service.slice(0, hashIdx);
-	const fragment = service.slice(hashIdx);
+	const id: `#${string}` = `#${service.slice(hashIdx + 1)}`;
 
 	if (!isDid(did) || !isResolvableDid(did)) return null;
 
@@ -48,15 +54,12 @@ async function resolveService(
 		return null;
 	}
 
-	for (const svc of didDoc.service ?? []) {
-		if (svc.id === fragment && typeof svc.serviceEndpoint === "string") {
-			const endpoint = URL.parse(svc.serviceEndpoint);
-			if (endpoint?.protocol !== "https:") return null;
-			if (await isPrivateHost(endpoint.hostname)) return null;
-			return { did, url: svc.serviceEndpoint };
-		}
-	}
-	return null;
+	const url = getAtprotoServiceEndpoint(didDoc, { id });
+	if (!url) return null;
+	const endpoint = URL.parse(url);
+	if (endpoint?.protocol !== "https:") return null;
+	if (await isPrivateHost(endpoint.hostname)) return null;
+	return { did, url };
 }
 
 async function proxyToService(
@@ -64,9 +67,10 @@ async function proxyToService(
 	nsid: Nsid,
 	did: Did,
 	keypair: PrivateKey,
-	verifyToken: (req: Request) => Promise<void>,
+	verifyToken: VerifyToken,
 	serviceUrl: string,
 	serviceDid: Did,
+	proxyHeader: string,
 ): Promise<Response> {
 	const url = new URL(req.url);
 	const targetUrl = new URL(url.pathname + url.search, serviceUrl).href;
@@ -74,7 +78,7 @@ async function proxyToService(
 	headers.delete("host");
 	headers.delete("atproto-proxy");
 
-	await verifyToken(req);
+	await verifyToken(req, (p) => p.assertRpc({ lxm: nsid, aud: proxyHeader }));
 	const serviceToken = await createServiceJwt({
 		keypair,
 		issuer: did,
@@ -91,12 +95,11 @@ async function proxyToService(
 }
 
 export function createProxyMiddleware(
-	next: (req: Request) => Promise<Response> | Response,
 	did: string,
 	keypair: PrivateKey,
-	verifyToken: (req: Request) => Promise<void>,
-): (req: Request) => Promise<Response> {
-	return async (req: Request) => {
+	verifyToken: VerifyToken,
+): FetchMiddleware {
+	return async (req, next) => {
 		const url = new URL(req.url);
 		const normalizedPathname = posix.normalize(url.pathname);
 		if (normalizedPathname !== url.pathname) {
@@ -116,13 +119,9 @@ export function createProxyMiddleware(
 		if (proxyHeader && !nsid.startsWith("com.atproto.")) {
 			const resolved = await resolveService(proxyHeader);
 			if (!resolved) {
-				return new Response(
-					JSON.stringify({
-						error: "InvalidRequest",
-						message: `unable to resolve service: ${proxyHeader}`,
-					}),
-					{ status: 400, headers: { "content-type": "application/json" } },
-				);
+				return new InvalidRequestError({
+					message: `unable to resolve service: ${proxyHeader}`,
+				}).toResponse();
 			}
 			serviceUrl = resolved.url;
 			serviceDid = resolved.did;
@@ -140,17 +139,12 @@ export function createProxyMiddleware(
 				verifyToken,
 				serviceUrl,
 				serviceDid,
+				proxyHeader,
 			);
 		} catch (err) {
 			if (err instanceof XRPCError) {
 				console.log("[proxy] service error:", err.status, err.error, nsid);
-				return new Response(
-					JSON.stringify({ error: err.error, message: err.message }),
-					{
-						status: err.status,
-						headers: { "content-type": "application/json" },
-					},
-				);
+				return err.toResponse();
 			}
 			throw err;
 		}

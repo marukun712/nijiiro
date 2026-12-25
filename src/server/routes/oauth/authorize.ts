@@ -36,6 +36,19 @@ function renderPage(
 	});
 }
 
+function redirectBack(
+	params: ParRequest["params"],
+	query: URLSearchParams,
+): Response {
+	const redirect = new URL(params.redirect_uri);
+	if (params.response_mode === "fragment") {
+		redirect.hash = query.toString();
+	} else {
+		for (const [key, value] of query) redirect.searchParams.set(key, value);
+	}
+	return Response.redirect(redirect.href, 302);
+}
+
 export async function handleAuthorize(req: Request): Promise<Response> {
 	const url = new URL(req.url);
 
@@ -64,14 +77,12 @@ export async function handleAuthorize(req: Request): Promise<Response> {
 	if (!request) return new Response("invalid request", { status: 400 });
 
 	const params = request.params;
-	const redirect = new URL(params.redirect_uri);
-	redirect.searchParams.set("state", params.state);
-	redirect.searchParams.set("iss", url.origin);
+	const query = new URLSearchParams({ state: params.state, iss: url.origin });
 
 	if (form.get("action") === "deny") {
 		parRequests.delete(requestUri);
-		redirect.searchParams.set("error", "access_denied");
-		return Response.redirect(redirect.href, 302);
+		query.set("error", "access_denied");
+		return redirectBack(params, query);
 	}
 
 	if (form.get("password") !== ADMIN_PASSWORD) {
@@ -85,6 +96,6 @@ export async function handleAuthorize(req: Request): Promise<Response> {
 		jkt: request.jkt,
 		expiresAt: Date.now() + codeLifetime,
 	});
-	redirect.searchParams.set("code", code);
-	return Response.redirect(redirect.href, 302);
+	query.set("code", code);
+	return redirectBack(params, query);
 }

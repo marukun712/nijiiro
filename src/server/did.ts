@@ -1,9 +1,12 @@
+import type { DidDocument } from "@atcute/identity";
+import type { Did } from "@atcute/lexicons/syntax";
+
 export function createDidDoc(
-	did: string,
+	did: Did,
 	handle: string,
 	publicKey: string,
 	pdsUrl: string,
-): Record<string, unknown> {
+): DidDocument {
 	return {
 		"@context": [
 			"https://www.w3.org/ns/did/v1",
