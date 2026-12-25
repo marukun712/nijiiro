@@ -1,5 +1,4 @@
 import { AuthRequiredError, ForbiddenError } from "@atcute/xrpc-server";
-import { corsHeaders } from "../../../utils/http.ts";
 import { checkDpop, getNonce } from "./dpop.ts";
 import { accessTokens, type Session } from "./store.ts";
 
@@ -25,7 +24,6 @@ function unauthorized(error: string, description: string): Response {
 		{
 			status: 401,
 			headers: {
-				...corsHeaders,
 				"DPoP-Nonce": getNonce(),
 				"WWW-Authenticate": `DPoP error="${error}", error_description="${description}"`,
 			},

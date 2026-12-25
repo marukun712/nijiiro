@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { corsHeaders } from "../../../utils/http.ts";
 import { checkClient } from "../../services/auth/client.ts";
 import { checkDpop, getNonce } from "../../services/auth/dpop.ts";
 import {
@@ -44,6 +43,6 @@ export async function handlePar(req: Request): Promise<Response> {
 
 	return Response.json(
 		{ request_uri: requestUri, expires_in: requestLifetime },
-		{ status: 201, headers: { ...corsHeaders, "DPoP-Nonce": getNonce() } },
+		{ status: 201, headers: { "DPoP-Nonce": getNonce() } },
 	);
 }

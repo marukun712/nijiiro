@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { corsHeaders } from "../../../utils/http.ts";
 import { REPO_DID } from "../../env.ts";
 import { checkDpop, getNonce } from "../../services/auth/dpop.ts";
 import {
@@ -57,7 +56,6 @@ function issueTokens(clientId: string, jkt: string, scope: string): Response {
 		},
 		{
 			headers: {
-				...corsHeaders,
 				"DPoP-Nonce": getNonce(),
 				"cache-control": "no-store",
 			},

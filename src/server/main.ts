@@ -1,9 +1,9 @@
 import { Secp256k1PrivateKeyExportable } from "@atcute/crypto";
 import { XRPCRouter } from "@atcute/xrpc-server";
-import { cors } from "@atcute/xrpc-server/middlewares/cors";
+import type { Server } from "bun";
 import { build } from "../build.ts";
 import { REPO_DIR } from "../paths.ts";
-import { handlePreflight, withExternalUrl } from "../utils/http.ts";
+import { handlePreflight, withCors, withExternalUrl } from "../utils/http.ts";
 import { createDidDoc } from "./did.ts";
 import {
 	PDS_URL,
@@ -51,7 +51,7 @@ const service = new RepoService(await loadRepo(REPO_DIR));
 const firehose = new FirehoseService();
 service.onCommit = (data) => firehose.emit(data);
 
-const router = new XRPCRouter({ middlewares: [cors()] });
+const router = new XRPCRouter();
 registerRepoHandlers(router, service, REPO_HANDLE, didDoc, verifyToken);
 registerServerHandlers(router, REPO_DID, REPO_HANDLE, verifyToken);
 registerSyncHandlers(router, service);
@@ -76,40 +76,52 @@ const server = Bun.serve<SubscriberData>({
 		close: (ws) => firehose.removeSubscriber(ws),
 	},
 	fetch: async (req, server) => {
-		const url = new URL(req.url);
-		if (
-			url.pathname === "/xrpc/com.atproto.sync.subscribeRepos" &&
-			req.headers.get("upgrade") === "websocket"
-		) {
-			const cursorParam = url.searchParams.get("cursor");
-			const cursor = cursorParam !== null ? Number(cursorParam) : undefined;
-			if (server.upgrade(req, { data: { cursor } })) return;
-			return new Response("Upgrade failed", { status: 400 });
-		}
 		if (req.method === "OPTIONS") return handlePreflight();
-		if (url.pathname === "/xrpc/_health") {
-			return Response.json({ version: "nijiiro" });
-		}
-
-		const wellKnown = handleWellKnown(url.pathname, REPO_DID, PDS_URL, didDoc);
-		if (wellKnown) return wellKnown;
-
-		if (url.pathname === "/oauth/authorize") {
-			return handleAuthorize(withExternalUrl(req, PDS_URL));
-		}
-		if (url.pathname === "/oauth/par")
-			return handlePar(withExternalUrl(req, PDS_URL));
-		if (url.pathname === "/oauth/token") {
-			return handleToken(withExternalUrl(req, PDS_URL));
-		}
-
-		const externalReq = withExternalUrl(req, PDS_URL);
-		const authError = await checkAuth(externalReq);
-		if (authError) return authError;
-
-		return handler(externalReq);
+		const res = await route(req, server);
+		return res && withCors(res);
+	},
+	error: (err) => {
+		console.error(err);
+		return withCors(new Response("Internal Server Error", { status: 500 }));
 	},
 });
+
+async function route(
+	req: Request,
+	server: Server<SubscriberData>,
+): Promise<Response | undefined> {
+	const url = new URL(req.url);
+	if (
+		url.pathname === "/xrpc/com.atproto.sync.subscribeRepos" &&
+		req.headers.get("upgrade") === "websocket"
+	) {
+		const cursorParam = url.searchParams.get("cursor");
+		const cursor = cursorParam !== null ? Number(cursorParam) : undefined;
+		if (server.upgrade(req, { data: { cursor } })) return;
+		return new Response("Upgrade failed", { status: 400 });
+	}
+	if (url.pathname === "/xrpc/_health") {
+		return Response.json({ version: "nijiiro" });
+	}
+
+	const wellKnown = handleWellKnown(url.pathname, REPO_DID, PDS_URL, didDoc);
+	if (wellKnown) return wellKnown;
+
+	if (url.pathname === "/oauth/authorize") {
+		return handleAuthorize(withExternalUrl(req, PDS_URL));
+	}
+	if (url.pathname === "/oauth/par")
+		return handlePar(withExternalUrl(req, PDS_URL));
+	if (url.pathname === "/oauth/token") {
+		return handleToken(withExternalUrl(req, PDS_URL));
+	}
+
+	const externalReq = withExternalUrl(req, PDS_URL);
+	const authError = await checkAuth(externalReq);
+	if (authError) return authError;
+
+	return handler(externalReq);
+}
 
 process.on("SIGTERM", async () => {
 	console.log("[main] SIGTERM received, stopping server");

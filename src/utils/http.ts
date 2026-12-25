@@ -16,7 +16,12 @@ export function handlePreflight(): Response {
 	});
 }
 
-export const corsHeaders = {
-	"access-control-allow-origin": "*",
-	"access-control-expose-headers": "DPoP-Nonce, WWW-Authenticate",
-};
+export function withCors(res: Response): Response {
+	const corsRes = new Response(res.body, res);
+	corsRes.headers.set("access-control-allow-origin", "*");
+	corsRes.headers.set(
+		"access-control-expose-headers",
+		"DPoP-Nonce, WWW-Authenticate",
+	);
+	return corsRes;
+}

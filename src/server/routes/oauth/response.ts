@@ -1,4 +1,3 @@
-import { corsHeaders } from "../../../utils/http.ts";
 import { getNonce } from "../../services/auth/dpop.ts";
 
 export function errorResponse(
@@ -7,6 +6,6 @@ export function errorResponse(
 ): Response {
 	return Response.json(
 		{ error, error_description: description },
-		{ status: 400, headers: { ...corsHeaders, "DPoP-Nonce": getNonce() } },
+		{ status: 400, headers: { "DPoP-Nonce": getNonce() } },
 	);
 }
