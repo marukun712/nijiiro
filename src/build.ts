@@ -3,7 +3,12 @@ import { encode, toBytes } from "@atcute/cbor";
 import * as CID from "@atcute/cid";
 import { Secp256k1PrivateKeyExportable } from "@atcute/crypto";
 import { isNsid } from "@atcute/lexicons/syntax";
-import { MemoryBlockStore, NodeStore, NodeWrangler } from "@atcute/mst";
+import {
+	MemoryBlockStore,
+	MSTNode,
+	NodeStore,
+	NodeWrangler,
+} from "@atcute/mst";
 import { now as tidNow } from "@atcute/tid";
 import { REPO_DIR } from "./paths.ts";
 import { listAllCollections, readAllRecords } from "./store/json.ts";
@@ -52,11 +57,17 @@ export async function build(isStatic: boolean): Promise<void> {
 		}
 	}
 
+	if (rootCid === null) {
+		const emptyNode = await ns.put(MSTNode.empty());
+		const emptyCid = await emptyNode.cid();
+		rootCid = emptyCid.$link;
+	}
+
 	const rev = tidNow();
 	const commitWithoutSig = {
 		version: 3,
 		did: REPO_DID,
-		data: { $link: rootCid ?? "" },
+		data: { $link: rootCid },
 		rev,
 		prev: null,
 	};
