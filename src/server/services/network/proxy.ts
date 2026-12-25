@@ -9,6 +9,7 @@ import type { Did, Nsid } from "@atcute/lexicons/syntax";
 import { isDid, isNsid } from "@atcute/lexicons/syntax";
 import { XRPCError } from "@atcute/xrpc-server";
 import { createServiceJwt } from "@atcute/xrpc-server/auth";
+import { isPrivateHost } from "../auth/client.ts";
 
 const didResolver = new CompositeDidDocumentResolver({
 	methods: {
@@ -49,6 +50,9 @@ async function resolveService(
 
 	for (const svc of didDoc.service ?? []) {
 		if (svc.id === fragment && typeof svc.serviceEndpoint === "string") {
+			const endpoint = URL.parse(svc.serviceEndpoint);
+			if (endpoint?.protocol !== "https:") return null;
+			if (await isPrivateHost(endpoint.hostname)) return null;
 			return { did, url: svc.serviceEndpoint };
 		}
 	}
@@ -70,16 +74,14 @@ async function proxyToService(
 	headers.delete("host");
 	headers.delete("atproto-proxy");
 
-	if (req.headers.get("authorization")) {
-		await verifyToken(req);
-		const serviceToken = await createServiceJwt({
-			keypair,
-			issuer: did,
-			audience: serviceDid,
-			lxm: nsid,
-		});
-		headers.set("authorization", `Bearer ${serviceToken}`);
-	}
+	await verifyToken(req);
+	const serviceToken = await createServiceJwt({
+		keypair,
+		issuer: did,
+		audience: serviceDid,
+		lxm: nsid,
+	});
+	headers.set("authorization", `Bearer ${serviceToken}`);
 
 	return fetch(targetUrl, {
 		method: req.method,

@@ -50,7 +50,7 @@ export function encodeSyncFrame(
 export class FirehoseService {
 	private subscribers = new Set<ServerWebSocket<SubscriberData>>();
 	private buffer: { seq: number; frame: Uint8Array }[] = [];
-	lastSeq = 0;
+	lastSeq = Date.now();
 
 	nextSeq(): number {
 		const now = Date.now();

@@ -13,7 +13,7 @@ blockList.addAddress("::1", "ipv6");
 blockList.addSubnet("fc00::", 7, "ipv6");
 blockList.addSubnet("fe80::", 10, "ipv6");
 
-async function isPrivateHost(hostname: string): Promise<boolean> {
+export async function isPrivateHost(hostname: string): Promise<boolean> {
 	const addresses = await lookup(hostname, { all: true }).catch(() => []);
 	if (addresses.length === 0) return true;
 	return addresses.some((address) =>

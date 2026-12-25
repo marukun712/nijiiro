@@ -111,7 +111,6 @@ const server = Bun.serve<SubscriberData>({
 	},
 });
 
-// https://bun.com/docs/api/http#server-stop
 process.on("SIGTERM", async () => {
 	console.log("[main] SIGTERM received, stopping server");
 	await server.stop();
