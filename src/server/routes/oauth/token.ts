@@ -67,7 +67,6 @@ export async function handleToken(req: Request): Promise<Response> {
 	if (req.method !== "POST") return errorResponse("method must be POST");
 
 	const jkt = await checkDpop(req);
-	// checkDpop は成功時にサムプリント(string)、失敗時にエラーの内容を返す
 	if (typeof jkt !== "string") return errorResponse(jkt.description, jkt.error);
 
 	const body = new URLSearchParams(await req.text());
@@ -75,7 +74,9 @@ export async function handleToken(req: Request): Promise<Response> {
 	if (!result.success) return errorResponse(z.prettifyError(result.error));
 	const data = result.data;
 
+	// トークンを新規発行する場合
 	if (data.grant_type === "authorization_code") {
+		// 認可コードがあるか
 		const authCode = authCodes.get(data.code);
 		authCodes.delete(data.code);
 		if (!authCode || authCode.expiresAt < Date.now()) {
@@ -90,9 +91,11 @@ export async function handleToken(req: Request): Promise<Response> {
 				"invalid_grant",
 			);
 		}
+		// DPoPの鍵が一貫しているか
 		if (authCode.jkt !== jkt) {
 			return errorResponse("DPoP key mismatch", "invalid_grant");
 		}
+		// code_verifierがcode_challengeと同じになるか
 		const challenge = createHash("sha256")
 			.update(data.code_verifier)
 			.digest("base64url");
@@ -102,6 +105,7 @@ export async function handleToken(req: Request): Promise<Response> {
 		return issueTokens(data.client_id, jkt, authCode.params.scope);
 	}
 
+	// リフレッシュトークンを使う場合
 	const session = refreshTokens.get(data.refresh_token);
 	refreshTokens.delete(data.refresh_token);
 	if (!session || session.expiresAt < Date.now()) {

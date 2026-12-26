@@ -7,7 +7,7 @@ import {
 
 const codeLifetime = 60 * 1000;
 
-function findRequest(requestUri: string): ParRequest | null {
+function findParRequest(requestUri: string): ParRequest | null {
 	const request = parRequests.get(requestUri);
 	if (!request) return null;
 	if (request.expiresAt < Date.now()) {
@@ -36,6 +36,7 @@ function renderPage(
 	});
 }
 
+// response_modeに応じてリダイレクト方法を分ける
 function redirectBack(
 	params: ParRequest["params"],
 	query: URLSearchParams,
@@ -52,9 +53,10 @@ function redirectBack(
 export async function handleAuthorize(req: Request): Promise<Response> {
 	const url = new URL(req.url);
 
+	// 認可画面を返す場合
 	if (req.method === "GET") {
 		const requestUri = url.searchParams.get("request_uri") ?? "";
-		const request = findRequest(requestUri);
+		const request = findParRequest(requestUri);
 		if (
 			!request ||
 			request.params.client_id !== url.searchParams.get("client_id")
@@ -68,17 +70,19 @@ export async function handleAuthorize(req: Request): Promise<Response> {
 		return new Response("method not allowed", { status: 405 });
 	}
 
+	// 認可画面の戻り
 	const form = await req.formData();
 	const requestUri = form.get("request_uri");
 	if (typeof requestUri !== "string") {
 		return new Response("invalid request", { status: 400 });
 	}
-	const request = findRequest(requestUri);
+	const request = findParRequest(requestUri);
 	if (!request) return new Response("invalid request", { status: 400 });
 
 	const params = request.params;
 	const query = new URLSearchParams({ state: params.state, iss: url.origin });
 
+	// 認可されなければ戻す
 	if (form.get("action") === "deny") {
 		parRequests.delete(requestUri);
 		query.set("error", "access_denied");

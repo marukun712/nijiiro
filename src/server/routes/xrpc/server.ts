@@ -11,7 +11,7 @@ export function registerServerHandlers(
 	router: XRPCRouter,
 	did: string,
 	handle: string,
-	verifyToken: VerifyToken,
+	requirePermission: VerifyToken,
 ) {
 	if (!isDid(did)) {
 		throw new Error(`configured DID is invalid: ${did}`);
@@ -32,7 +32,7 @@ export function registerServerHandlers(
 
 	router.addQuery(ComAtprotoServerGetSession.mainSchema, {
 		handler: async ({ request }) => {
-			await verifyToken(request);
+			await requirePermission(request);
 
 			return json({
 				did: validDid,

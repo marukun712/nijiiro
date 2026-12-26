@@ -59,13 +59,13 @@ export function registerRepoHandlers(
 	service: RepoService,
 	handle: string,
 	didDoc: Record<string, unknown>,
-	verifyToken: VerifyToken,
+	requirePermission: VerifyToken,
 ) {
 	router.addProcedure(ComAtprotoRepoApplyWrites, {
 		handler: async ({ input, request }) => {
 			console.log("[handler] applyWrites:", input.writes.length, "ops");
 			const ops = input.writes.map(toWriteOp);
-			await verifyToken(request, (p) => {
+			await requirePermission(request, (p) => {
 				for (const op of ops) {
 					p.assertRepo({ collection: op.collection, action: op.action });
 				}
@@ -92,7 +92,7 @@ export function registerRepoHandlers(
 	router.addProcedure(ComAtprotoRepoCreateRecord, {
 		handler: async ({ input, request }) => {
 			console.log("[handler] createRecord:", input.collection);
-			await verifyToken(request, (p) =>
+			await requirePermission(request, (p) =>
 				p.assertRepo({ collection: input.collection, action: "create" }),
 			);
 			const rkey = input.rkey ?? tidNow();
@@ -108,7 +108,7 @@ export function registerRepoHandlers(
 	router.addProcedure(ComAtprotoRepoPutRecord, {
 		handler: async ({ input, request }) => {
 			console.log("[handler] putRecord:", `${input.collection}/${input.rkey}`);
-			await verifyToken(request, (p) => {
+			await requirePermission(request, (p) => {
 				p.assertRepo({ collection: input.collection, action: "create" });
 				p.assertRepo({ collection: input.collection, action: "update" });
 			});
@@ -127,7 +127,7 @@ export function registerRepoHandlers(
 				"[handler] deleteRecord:",
 				`${input.collection}/${input.rkey}`,
 			);
-			await verifyToken(request, (p) =>
+			await requirePermission(request, (p) =>
 				p.assertRepo({ collection: input.collection, action: "delete" }),
 			);
 			const result = await service.deleteRecord(input.collection, input.rkey);
@@ -201,7 +201,7 @@ export function registerRepoHandlers(
 		handler: async ({ request }) => {
 			const mimeType =
 				request.headers.get("content-type") ?? "application/octet-stream";
-			await verifyToken(request, (p) => p.assertBlob({ mime: mimeType }));
+			await requirePermission(request, (p) => p.assertBlob({ mime: mimeType }));
 			const bytes = await request.bytes();
 			console.log("[handler] uploadBlob:", mimeType, `(${bytes.length} bytes)`);
 			const { ref, size } = await service.putBlob(bytes);

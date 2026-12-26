@@ -67,7 +67,7 @@ async function proxyToService(
 	nsid: Nsid,
 	did: Did,
 	keypair: PrivateKey,
-	verifyToken: VerifyToken,
+	requirePermission: VerifyToken,
 	serviceUrl: string,
 	serviceDid: Did,
 	proxyHeader: string,
@@ -78,7 +78,9 @@ async function proxyToService(
 	headers.delete("host");
 	headers.delete("atproto-proxy");
 
-	await verifyToken(req, (p) => p.assertRpc({ lxm: nsid, aud: proxyHeader }));
+	await requirePermission(req, (p) =>
+		p.assertRpc({ lxm: nsid, aud: proxyHeader }),
+	);
 	const serviceToken = await createServiceJwt({
 		keypair,
 		issuer: did,
@@ -97,7 +99,7 @@ async function proxyToService(
 export function createProxyMiddleware(
 	did: string,
 	keypair: PrivateKey,
-	verifyToken: VerifyToken,
+	requirePermission: VerifyToken,
 ): FetchMiddleware {
 	return async (req, next) => {
 		const url = new URL(req.url);
@@ -136,7 +138,7 @@ export function createProxyMiddleware(
 				nsid,
 				did,
 				keypair,
-				verifyToken,
+				requirePermission,
 				serviceUrl,
 				serviceDid,
 				proxyHeader,

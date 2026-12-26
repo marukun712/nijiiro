@@ -35,7 +35,7 @@ function unauthorized(error: string, description: string): Response {
 	);
 }
 
-export async function checkAuth(req: Request): Promise<Response | null> {
+export async function authenticate(req: Request): Promise<Response | null> {
 	if (!req.headers.get("authorization")) return null;
 
 	const token = getAccessToken(req);
@@ -45,7 +45,6 @@ export async function checkAuth(req: Request): Promise<Response | null> {
 		return unauthorized("invalid_token", "invalid or expired token");
 
 	const jkt = await checkDpop(req, token);
-	// checkDpop は成功時にサムプリント(string)、失敗時にエラーの内容を返す
 	if (typeof jkt !== "string") return unauthorized(jkt.error, jkt.description);
 	if (jkt !== session.jkt) {
 		return unauthorized("invalid_dpop_proof", "DPoP key mismatch");
@@ -60,7 +59,7 @@ export type VerifyToken = (
 	check?: PermissionCheck,
 ) => Promise<void>;
 
-export async function verifyToken(
+export async function requirePermission(
 	req: Request,
 	check?: PermissionCheck,
 ): Promise<void> {

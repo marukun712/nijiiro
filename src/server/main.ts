@@ -20,7 +20,7 @@ import { handleWellKnown } from "./routes/well-known.ts";
 import { registerRepoHandlers } from "./routes/xrpc/repo.ts";
 import { registerServerHandlers } from "./routes/xrpc/server.ts";
 import { registerSyncHandlers } from "./routes/xrpc/sync.ts";
-import { checkAuth, verifyToken } from "./services/auth/auth.ts";
+import { authenticate, requirePermission } from "./services/auth/auth.ts";
 import { requestCrawl } from "./services/network/crawl.ts";
 import { createProxyMiddleware } from "./services/network/proxy.ts";
 import { FirehoseService } from "./services/repo/firehose.ts";
@@ -53,14 +53,14 @@ service.onCommit = (data) => firehose.emit(data);
 const ws = createBunWebSocket();
 const router = new XRPCRouter({
 	websocket: ws.adapter,
-	middlewares: [createProxyMiddleware(REPO_DID, keypair, verifyToken)],
+	middlewares: [createProxyMiddleware(REPO_DID, keypair, requirePermission)],
 	handleHealthCheck: () => Response.json({ version: "nijiiro" }),
 	onError: ({ error, request }) => {
 		console.error("[handler] error:", new URL(request.url).pathname, error);
 	},
 });
-registerRepoHandlers(router, service, REPO_HANDLE, didDoc, verifyToken);
-registerServerHandlers(router, REPO_DID, REPO_HANDLE, verifyToken);
+registerRepoHandlers(router, service, REPO_HANDLE, didDoc, requirePermission);
+registerServerHandlers(router, REPO_DID, REPO_HANDLE, requirePermission);
 registerSyncHandlers(router, service, firehose);
 const app = ws.wrap(router);
 
@@ -101,7 +101,7 @@ async function route(req: Request): Promise<Response> {
 	}
 
 	const externalReq = withExternalUrl(req, PDS_URL);
-	const authError = await checkAuth(externalReq);
+	const authError = await authenticate(externalReq);
 	if (authError) return authError;
 
 	return router.fetch(externalReq);

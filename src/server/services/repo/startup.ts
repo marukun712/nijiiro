@@ -27,6 +27,7 @@ export async function loadRepo(path: string): Promise<RepoContext> {
 	return { storage, commit, rootCid };
 }
 
+// 手動buildがあった時に自動で#syncを投げる
 export async function emitBuildSync(
 	service: RepoService,
 	firehose: FirehoseService,

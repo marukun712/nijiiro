@@ -23,6 +23,7 @@ export async function handlePar(req: Request): Promise<Response> {
 	const result = parSchema.safeParse(Object.fromEntries(body));
 	if (!result.success) return errorResponse(z.prettifyError(result.error));
 
+	// code_challengeが期限切れではないか
 	const challenge = result.data.code_challenge;
 	const challengeExpiresAt = usedChallenges.get(challenge);
 	if (challengeExpiresAt && challengeExpiresAt > Date.now()) {
